@@ -523,6 +523,10 @@ export function FloatingButtons() {
                 src="/agente1.png"
                 alt="Agente Llama Import"
                 className="h-7 w-auto shrink-0 object-contain select-none pointer-events-none"
+                style={{
+                  filter:
+                    "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.28))",
+                }}
               />
               <span className="truncate">Agente Llama Import</span>
               <span
@@ -873,7 +877,7 @@ export function FloatingButtons() {
               className="h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none"
               style={{
                 filter:
-                  "drop-shadow(1px 0 0 #ffffff) drop-shadow(-1px 0 0 #ffffff) drop-shadow(0 1px 0 #ffffff) drop-shadow(0 -1px 0 #ffffff) drop-shadow(0 6px 14px rgba(11, 23, 42, 0.24))",
+                  "drop-shadow(1px 0 0 #ffffff) drop-shadow(-1px 0 0 #ffffff) drop-shadow(0 1px 0 #ffffff) drop-shadow(0 -1px 0 #ffffff) drop-shadow(0 8px 16px rgba(11, 23, 42, 0.34))",
               }}
             />
           </motion.button>

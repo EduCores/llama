@@ -181,7 +181,7 @@ export function Header() {
               <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Llama Import - Inicio">
                 <BrandLogo compact />
               </Link>
-              <div className="flex-1 max-w-3xl mx-2 md:mx-4">
+              <div className="hidden md:block flex-1 max-w-3xl mx-2 md:mx-4">
                 <div className="flex">
                   <Input
                     value={search}
@@ -235,7 +235,7 @@ export function Header() {
               <button
                 onClick={toggleTheme}
                 aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-                className="p-2 rounded-md text-slate-700 hover:bg-[#EBF2FA] dark:text-[#F5C542] dark:hover:bg-white/10 transition-colors shrink-0"
+                className="ml-auto md:ml-0 p-2 rounded-md text-slate-700 hover:bg-[#EBF2FA] dark:text-[#F5C542] dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
@@ -455,15 +455,6 @@ export function Header() {
                 </span>
                 <span className="text-sm font-bold">y Pedidos</span>
               </Link>
-
-              {/* Toggle tema móvil visible también fuera de topbar */}
-              <button
-                onClick={toggleTheme}
-                aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-                className="md:hidden p-2 rounded-md text-slate-700 hover:bg-[#EBF2FA] dark:text-[#F5C542] dark:hover:bg-white/10 transition-colors"
-              >
-                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
 
               <button
                 onClick={() => setOpen(true)}
