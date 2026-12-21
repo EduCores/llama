@@ -415,7 +415,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       ),
     };
     return {
-      text: "**Etapa 2 de 5** · Compara estas opciones (neto + IVA incluido) y elige tu favorita:",
+      text: "**2 de 5** · Compara estas opciones (neto + IVA incluido) y elige tu favorita:",
       paso: state.paso,
       options: [],
       directive: "ELEGIR_OPCION",
@@ -510,7 +510,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       const ahorroTxt = quote.savings > 0 ? ` · Ahorro volumen: **${fmtCLP(quote.savings)}**` : "";
       const envioTxt = quote.shippingCost === 0 ? "Gratis" : fmtCLP(quote.shippingCost);
       return {
-        text: `**Etapa 4 de 5** · ${qtyDeliv.quantity}x ${selectedOpt.name}. Envío: ${envioTxt}${ahorroTxt}.\nTotal: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).\n\nToca el día y bloque que te acomoda:`,
+        text: `**4 de 5** · ${qtyDeliv.quantity}x ${selectedOpt.name}. Envío: ${envioTxt}${ahorroTxt}.\nTotal: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).\n\nToca el día y bloque que te acomoda:`,
         paso: state.paso,
         options: [],
         directive: "ELEGIR_HORARIO",
@@ -564,7 +564,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
     const ahorroTxt = quote.savings > 0 ? ` · Ahorro mayorista: **${fmtCLP(quote.savings)}**` : "";
     const envioTxt = quote.shippingCost === 0 ? "Gratis" : fmtCLP(quote.shippingCost);
     return {
-      text: `**Etapa 4 de 5** · Propuesta B2B (${b2bVol.documento === "factura" ? "Factura B2B" : "Boleta"}) con ${quote.items.length} ${quote.items.length === 1 ? "ítem" : "ítems"}. Despacho RM: ${envioTxt}${ahorroTxt}.\nTotal final: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).\n\nElige el día y bloque para coordinar:`,
+      text: `**4 de 5** · Propuesta B2B (${b2bVol.documento === "factura" ? "Factura B2B" : "Boleta"}) con ${quote.items.length} ${quote.items.length === 1 ? "ítem" : "ítems"}. Despacho RM: ${envioTxt}${ahorroTxt}.\nTotal final: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).\n\nElige el día y bloque para coordinar:`,
       paso: state.paso,
       options: [],
       directive: "ELEGIR_HORARIO",
@@ -603,8 +603,8 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       return {
         text:
           flow === "mayorista"
-            ? `**Etapa 5 de 5** · ¡Último paso! Bloque ${slot.hora} reservado. Completa los datos de tu empresa:`
-            : `**Etapa 5 de 5** · ¡Último paso! Bloque ${slot.hora} preseleccionado. Completa tus datos para confirmar:`,
+            ? `**5 de 5** · ¡Último paso! Bloque ${slot.hora} reservado. Completa los datos de tu empresa:`
+            : `**5 de 5** · ¡Último paso! Bloque ${slot.hora} preseleccionado. Completa tus datos para confirmar:`,
         paso: state.paso,
         options: [],
         directive,
@@ -629,7 +629,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       };
       state = toolGuardarDatosCliente(state, { detalle: picked.name });
       return {
-        text: `**Etapa 3 de 5** · ¡Gran elección! **${picked.name}**. Ajusta la cantidad y elige cómo recibirlo:`,
+        text: `**3 de 5** · ¡Gran elección! **${picked.name}**. Ajusta la cantidad y elige cómo recibirlo:`,
         paso: state.paso,
         options: [],
         directive: "CANTIDAD_ENTREGA",
@@ -659,7 +659,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
     state = toolGuardarDatosCliente(state, { tipo: "B2B", documento: "factura" });
     state = { ...state, paso: { flow: "mayorista", step: 1 } };
     return {
-      text: "**Etapa 1 de 5** · Cotización Mayorista B2B. Toca la línea de productos que necesitas:",
+      text: "**1 de 5** · Cotización Mayorista B2B. Toca la línea de productos que necesitas:",
       paso: state.paso,
       options: [],
       directive: "ELEGIR_CATEGORIA",
@@ -673,7 +673,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
     state = toolGuardarDatosCliente(state, { tipo: "B2C" });
     state = { ...state, paso: { flow: "compra", step: 1 } };
     return {
-      text: "**Etapa 1 de 5** · ¡Vamos! Elige la categoría que buscas o escríbeme el nombre del producto:",
+      text: "**1 de 5** · ¡Vamos! Elige la categoría que buscas o escríbeme el nombre del producto:",
       paso: state.paso,
       options: [],
       directive: "ELEGIR_CATEGORIA",
@@ -698,7 +698,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       ),
     };
     return {
-      text: "**Etapa 2 de 5** · ¡Ofertas destacadas de hoy! Toca la tarjeta que prefieras o explora otras 3:",
+      text: "**2 de 5** · ¡Ofertas destacadas de hoy! Toca la tarjeta que prefieras o explora otras 3:",
       paso: state.paso,
       options: [],
       directive: "ELEGIR_OPCION",
@@ -719,7 +719,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       paso: { flow: "mayorista", step: 2 },
     };
     return {
-      text: `**Etapa 2 de 5** · Línea **${res.categoryName || "seleccionada"}**. Arma tu lista de productos y cantidades con precios por tramo:`,
+      text: `**2 de 5** · Línea **${res.categoryName || "seleccionada"}**. Arma tu lista de productos y cantidades con precios por tramo:`,
       paso: state.paso,
       options: [],
       directive: "VOLUMEN_B2B",
@@ -755,7 +755,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
 
     const catLabel = searchRes.categoryName ? ` en **${searchRes.categoryName}**` : "";
     return {
-      text: `**Etapa 2 de 5** · Encontré ${searchRes.totalFound} productos${catLabel}. Elige una tarjeta para avanzar:`,
+      text: `**2 de 5** · Encontré ${searchRes.totalFound} productos${catLabel}. Elige una tarjeta para avanzar:`,
       paso: state.paso,
       options: [],
       directive: "ELEGIR_OPCION",

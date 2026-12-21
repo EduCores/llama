@@ -121,7 +121,8 @@ export function FlashSale() {
                     </div>
                     <Button
                       size="sm"
-                      className="w-full h-7 text-xs font-bold bg-[#1E4E8C] hover:bg-[#163A6B] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] text-white"
+                      variant="brand"
+                      className="w-full h-7 text-xs font-bold"
                       onClick={(e) => {
                         e.preventDefault();
                         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();

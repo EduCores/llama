@@ -878,11 +878,7 @@ export function FloatingButtons() {
             <img
               src="/agente1.png"
               alt="Agente IA Llama Import"
-              className="h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none"
-              style={{
-                filter:
-                  "drop-shadow(1px 0 0 #ffffff) drop-shadow(-1px 0 0 #ffffff) drop-shadow(0 1px 0 #ffffff) drop-shadow(0 -1px 0 #ffffff) drop-shadow(0 8px 16px rgba(11, 23, 42, 0.34))",
-              }}
+              className="h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_10px_22px_rgba(11,23,42,0.45))_drop-shadow(0_3px_8px_rgba(11,23,42,0.28))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_16px_rgba(255,255,255,0.22))_drop-shadow(0_10px_24px_rgba(0,0,0,0.65))]"
             />
           </motion.button>
         </div>

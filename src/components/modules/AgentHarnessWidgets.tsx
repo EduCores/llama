@@ -120,7 +120,7 @@ export function AgentStepper({
           </button>
         )}
         <div className="min-w-0 flex-1 text-sm font-bold text-slate-600 dark:text-slate-300 truncate">
-          Etapa {paso.step} de {steps.length} ·{" "}
+          {paso.step} de {steps.length} ·{" "}
           <span className="text-[#163A6B] dark:text-[#F5C542]">{currentLabel}</span>
         </div>
         <span className="shrink-0 rounded-md bg-white dark:bg-[#10213A] border border-slate-200 dark:border-blue-800/70 px-2 py-0.5 text-xs font-extrabold text-[#163A6B] dark:text-[#F5C542]">
