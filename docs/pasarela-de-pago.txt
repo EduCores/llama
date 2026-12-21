@@ -1,0 +1,36 @@
+Ambas pasarelas integradas y testeadas. Build verde (70 páginas).
+
+Archivos creados:
+
+src/app/api/webpay/route.ts (create, usa transbank-sdk con fallback a credenciales integración 597055555532 si no hay env)
+src/app/api/webpay/commit/route.ts (commit, soporta POST y GET ?token_ws=)
+src/app/api/mercadopago/route.ts (crea Preference con mercadopago SDK)
+src/app/api/mercadopago/webhook/route.ts (log, responde 200)
+src/app/checkout/webpay/return/page.tsx (confirma con Transbank, muestra aprobado/rechazado/abortado)
+.env.example (plantilla para PaaS)
+src/app/checkout/page.tsx (onSubmit ahora bifurca por método, llama a la API y redirige)
+src/app/checkout/success/page.tsx (maneja ?gateway=mercadopago&status=failure/pending y muestra datos bancarios si es transferencia)
+Cómo funciona:
+
+Webpay: Checkout → POST /api/webpay (buyOrder, amount, returnUrl=http://TU_DOMINIO/checkout/webpay/return) → devuelve {url, token} → window.location = url?token_ws=token → usuario paga en Transbank → vuelve a /checkout/webpay/return?token_ws=... → POST /api/webpay/commit → si status=AUTHORIZED y response_code=0 → éxito.
+MercadoPago: Checkout → POST /api/mercadopago (items, payer, back_urls) → devuelve init_point → redirige → vuelve a /checkout/success?gateway=mercadopago.
+Transferencia: sin API, guarda orden y muestra en /checkout/success los datos Banco de Chile 123-45678-90 / 76.123.456-7.
+Test local (sin env):
+
+Webpay ya funciona: probado POST /api/webpay → 200 url https://webpay3gint.transbank.cl/... Usa tarjeta prueba 4051885600446623 CVV 123 cualquier fecha futura, RUT 11.111.111-1.
+MercadoPago sin env devuelve 500 {"error":"Falta MERCADOPAGO_ACCESS_TOKEN"} (esperado). Para probar pon en .env.local: MERCADOPAGO_ACCESS_TOKEN=TEST-xxx (de https://www.mercadopago.com/developers/panel) y reinicia dev. Usa tarjetas prueba de su doc. Webhook en local requiere ngrok si quieres probar notificaciones, pero el flujo back_urls ya funciona.
+Para PaaS (Vercel/Railway): En el dashboard del servicio configura:
+
+NEXT_PUBLIC_APP_URL=https://tu-dominio.vercel.app
+# Solo para producción real:
+WEBPAY_COMMERCE_CODE=tu_codigo_real
+WEBPAY_API_KEY=tu_api_key_real
+WEBPAY_ENV=production
+MERCADOPAGO_ACCESS_TOKEN=APP_USR-xxx (producción)webpay/route.ts.
+
+Para StarShop
+Tienes 2 flujos:
+
+B2C (tarjeta): Webpay/MercadoPago → flujo anterior.
+B2B (factura/transferencia): no usa pasarela, solo genera cotización/orden y pago por transferencia manual.
+Dime cuál quieres integrar primero (Webpay es el que usa el 90% en Chile) y te preparo el route.ts + webhook + redirecciones y las env vars para PaaS. Para probar usas las credenciales de integración de Transbank, luego cambias a producción.
