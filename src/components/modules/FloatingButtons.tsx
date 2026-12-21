@@ -124,7 +124,7 @@ export function FloatingButtons() {
   const [agentListening, setAgentListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const agentScrollRef = useRef<HTMLDivElement>(null);
-  const checkoutFormAnchorRef = useRef<HTMLDivElement>(null);
+  const latestAgentMsgRef = useRef<HTMLDivElement>(null);
   const [voiceOn, setVoiceOn] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -215,31 +215,35 @@ export function FloatingButtons() {
   }, [voiceOn]);
 
   useEffect(() => {
+    if (!agentOpen || agentCollapsed) return;
     const container = agentScrollRef.current;
     if (!container) return;
     const last = agentMessages[agentMessages.length - 1];
-    const isCheckoutForm =
-      !agentTyping &&
-      last?.role === "agent" &&
-      (last.directive === "FORMULARIO" || last.directive === "FORMULARIO_B2B");
 
-    if (isCheckoutForm) {
-      const raf = window.requestAnimationFrame(() => {
-        const anchor = checkoutFormAnchorRef.current;
-        if (!anchor || !agentScrollRef.current) return;
-        const containerRect = agentScrollRef.current.getBoundingClientRect();
-        const anchorRect = anchor.getBoundingClientRect();
-        const targetTop = Math.max(
-          0,
-          agentScrollRef.current.scrollTop + (anchorRect.top - containerRect.top) - 10
-        );
-        agentScrollRef.current.scrollTo({ top: targetTop, behavior: "smooth" });
+    if (!agentTyping && last?.role === "agent") {
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          const scrollEl = agentScrollRef.current;
+          const anchor = latestAgentMsgRef.current;
+          if (!scrollEl || !anchor) return;
+          const containerRect = scrollEl.getBoundingClientRect();
+          const anchorRect = anchor.getBoundingClientRect();
+          const targetTop = Math.max(
+            0,
+            scrollEl.scrollTop + (anchorRect.top - containerRect.top) - 14
+          );
+          scrollEl.scrollTo({ top: targetTop, behavior: "smooth" });
+        });
       });
-      return () => window.cancelAnimationFrame(raf);
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        if (raf2) window.cancelAnimationFrame(raf2);
+      };
     }
 
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-  }, [agentMessages, agentTyping]);
+  }, [agentMessages, agentTyping, agentOpen, agentCollapsed]);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 400);
@@ -603,7 +607,7 @@ export function FloatingButtons() {
             {agentMessages.map((m, i) => {
               const isLatestAgent = m.role === "agent" && i === lastMsgIndex;
               return (
-                <div key={m.id} className="space-y-1.5">
+                <div key={m.id} ref={isLatestAgent ? latestAgentMsgRef : undefined} className="space-y-1.5">
                   <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div
                       className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-base leading-relaxed flex items-end gap-2 ${
@@ -704,7 +708,7 @@ export function FloatingButtons() {
                         />
                       )}
                       {(m.directive === "FORMULARIO" || m.directive === "FORMULARIO_B2B") && (
-                        <div ref={checkoutFormAnchorRef}>
+                        <div>
                           <CustomerDataForm
                             isB2B={m.directive === "FORMULARIO_B2B"}
                             lead={harnessState.lead}

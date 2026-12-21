@@ -352,14 +352,18 @@ export function Header() {
 
             {/* MEGA SEARCHBAR - desktop */}
             <div className="llama-mega-search hidden lg:flex flex-1 max-w-4xl mx-2 md:mx-4">
-              <div className="hidden md:flex items-center bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs px-2 rounded-l-md gap-1 cursor-pointer hover:bg-slate-200 dark:hover:bg-[#1E3A63] transition-colors">
+              <div className="relative hidden md:flex items-center shrink-0 bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs rounded-l-md cursor-pointer hover:bg-slate-200 dark:hover:bg-[#1E3A63] focus-within:ring-2 focus-within:ring-[#1E4E8C] dark:focus-within:ring-[#F5C542] transition-colors">
+                <span className="pointer-events-none inline-flex items-center gap-1 pl-2.5 pr-1.5 py-2 font-medium whitespace-nowrap max-w-[130px]">
+                  <span className="truncate">{categoryFilter}</span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden />
+                </span>
                 <select
                   value={categoryFilter}
                   onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="bg-transparent outline-none py-2 pr-4 pl-1 text-xs font-medium w-[88px] max-w-[88px] truncate cursor-pointer text-slate-800 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark]"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
                   aria-label="Categoría"
                 >
-                  <option className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
+                  <option value="Todas" className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
                   {superCategories.map((c) => (
                     <option key={c.id} value={c.name} className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">
                       {c.name}
@@ -512,14 +516,18 @@ export function Header() {
           {/* SEARCH ROW MOBILE/TABLET */}
           <div className="lg:hidden container pb-3 px-4 relative">
             <div className="flex">
-              <div className="flex items-center bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs px-2 rounded-l-md gap-1">
+              <div className="relative flex items-center shrink-0 bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs rounded-l-md focus-within:ring-2 focus-within:ring-[#1E4E8C] dark:focus-within:ring-[#F5C542]">
+                <span className="pointer-events-none inline-flex items-center gap-1 pl-2.5 pr-1.5 py-2 font-medium whitespace-nowrap max-w-[110px]">
+                  <span className="truncate">{categoryFilter}</span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden />
+                </span>
                 <select
                   value={categoryFilter}
                   onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="bg-transparent outline-none py-2 pr-4 pl-1 text-xs font-medium w-[80px] max-w-[80px] truncate cursor-pointer text-slate-800 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark]"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
                   aria-label="Categoría"
                 >
-                  <option className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
+                  <option value="Todas" className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
                   {superCategories.map((c) => (
                     <option key={c.id} value={c.name} className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">
                       {c.name}

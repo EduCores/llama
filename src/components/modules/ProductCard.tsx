@@ -13,7 +13,7 @@ import { motion } from "framer-motion";
 export function ProductCard({
   product,
   showOriginalPrice = false,
-  addButtonVariant = "default" as const,
+  addButtonVariant = "brand",
 }: {
   product: Product;
   showOriginalPrice?: boolean;
