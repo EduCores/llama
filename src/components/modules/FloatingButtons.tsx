@@ -518,14 +518,12 @@ export function FloatingButtons() {
           storageKey="llama-floating-chat"
           title={
             <>
-              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full rounded-full-keep bg-white/15 ring-1 ring-[#F5C542]/80">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/agente1.png"
-                  alt="Agente Llama Import"
-                  className="h-full w-full object-cover object-top scale-[1.45] origin-[43%_12%] select-none pointer-events-none"
-                />
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/agente1.png"
+                alt="Agente Llama Import"
+                className="h-7 w-auto shrink-0 object-contain select-none pointer-events-none"
+              />
               <span>Agente Llama Import</span>
             </>
           }
