@@ -524,7 +524,12 @@ export function FloatingButtons() {
                 alt="Agente Llama Import"
                 className="h-7 w-auto shrink-0 object-contain select-none pointer-events-none"
               />
-              <span>Agente Llama Import</span>
+              <span className="truncate">Agente Llama Import</span>
+              <span
+                className="h-2 w-2 shrink-0 bg-emerald-500 rounded-full rounded-full-keep animate-pulse"
+                title="En línea"
+                aria-label="En línea"
+              />
             </>
           }
           collapsed={agentCollapsed}
@@ -590,11 +595,6 @@ export function FloatingButtons() {
             </>
           }
         >
-          <div className="text-sm bg-blue-50 dark:bg-[#0B192E] border-b border-blue-200 dark:border-blue-900/50 text-[#163A6B] dark:text-sky-300 px-3.5 py-2 flex items-center gap-2 shrink-0">
-            <span className="h-2 w-2 bg-emerald-500 rounded-full rounded-full-keep animate-pulse" />
-            <span>Llama IA en línea · Cotiza y confirma aquí mismo</span>
-          </div>
-
           <div ref={agentScrollRef} className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 scroll-smooth">
             {agentMessages.map((m, i) => {
               const isLatestAgent = m.role === "agent" && i === lastMsgIndex;
