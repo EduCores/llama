@@ -56,7 +56,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
-          className="mt-1.5 w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-zinc-900"
+          className="mt-1.5 w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-[#0C1A2E]"
         >
           <option value="popular">Más populares</option>
           <option value="price-asc">Precio: menor a mayor</option>
@@ -73,7 +73,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
             placeholder="Mín"
             value={priceMin}
             onChange={(e) => setPriceMin(e.target.value)}
-            className="w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-zinc-900"
+            className="w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-[#0C1A2E]"
           />
           <input
             type="number"
@@ -81,7 +81,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
             placeholder="Máx"
             value={priceMax}
             onChange={(e) => setPriceMax(e.target.value)}
-            className="w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-zinc-900"
+            className="w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-[#0C1A2E]"
           />
         </div>
       </div>
@@ -125,7 +125,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
       <div className="grid lg:grid-cols-4 gap-6">
         {/* Sidebar de filtros (escritorio) */}
         <aside className="hidden lg:block">
-          <div className="bg-white dark:bg-zinc-900 rounded-lg border p-4 sticky top-24">{Filters}</div>
+          <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-4 sticky top-24">{Filters}</div>
         </aside>
 
         {/* Grid de productos */}
@@ -138,7 +138,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
           </div>
 
           {filtered.length === 0 ? (
-            <div className="bg-white dark:bg-zinc-900 rounded-lg border p-12 text-center">
+            <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-12 text-center">
               <PackageSearch className="h-12 w-12 text-zinc-300 mx-auto" />
               <p className="font-bold text-lg mt-3">No se encontraron productos</p>
               <p className="text-sm text-zinc-500 mt-1">Prueba ajustando los filtros para ver más resultados.</p>
@@ -167,7 +167,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.3 }}
-              className="fixed top-0 left-0 h-full w-80 max-w-[85%] bg-white dark:bg-zinc-900 z-[90] p-4 overflow-auto"
+              className="fixed top-0 left-0 h-full w-80 max-w-[85%] bg-white dark:bg-[#0C1A2E] z-[90] p-4 overflow-auto"
               role="dialog"
               aria-modal="true"
               aria-label="Filtros"

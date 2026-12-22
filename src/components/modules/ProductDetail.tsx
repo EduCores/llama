@@ -48,7 +48,7 @@ export function ProductDetail({ product }: { product: Product }) {
   };
 
   return (
-    <div className="container mt-4 bg-white dark:bg-zinc-900 rounded-lg border overflow-hidden">
+    <div className="container mt-4 bg-white dark:bg-[#0C1A2E] rounded-lg border overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 md:p-6">
         {/* Gallery */}
         <div className="space-y-3 min-w-0">
@@ -148,7 +148,8 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="flex flex-wrap gap-2">
               <Button
                 size="lg"
-                className="flex-1 min-w-[200px] bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] border border-[#D9A314] font-bold gap-2"
+                variant="brand"
+                className="flex-1 min-w-[200px] gap-2"
                 onClick={(e) => {
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                   window.dispatchEvent(new CustomEvent("star-fly", { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
@@ -179,7 +180,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <Share2 className="h-4 w-4" />
                 </Button>
                 {showShare ? (
-                  <div className="absolute right-0 top-11 z-20 flex items-center gap-1 rounded-lg border bg-white p-2 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="absolute right-0 top-11 z-20 flex items-center gap-1 rounded-lg border bg-white p-2 shadow-lg dark:border-zinc-700 dark:bg-[#0C1A2E]">
                     <a
                       href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
                       target="_blank"

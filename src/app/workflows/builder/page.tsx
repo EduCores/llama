@@ -59,7 +59,7 @@ export default function BuilderPage() {
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4 text-xs text-amber-800">Demo local: no requiere DB. El código generado va a <code>src/app/workflows/cotizacion-mock.ts</code> y corre con <code>workflow</code> SDK.</div>
 
       <div className="grid lg:grid-cols-2 gap-6 mt-6">
-        <div className="border rounded-lg overflow-hidden bg-white dark:bg-zinc-900 h-[420px]">
+        <div className="border rounded-lg overflow-hidden bg-white dark:bg-[#0C1A2E] h-[420px]">
           {mounted ? (
             <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} fitView>
               <Background />

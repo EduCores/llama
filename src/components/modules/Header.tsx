@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Bot,
+  Check,
   ShoppingCart,
   User,
   Menu,
@@ -80,6 +81,207 @@ function BrandLogo({ compact = false }: { compact?: boolean }) {
         )}
       </span>
     </span>
+  );
+}
+
+const CATEGORY_DROPDOWN_OPTIONS: {
+  value: string;
+  label: string;
+  shortLabel: string;
+  description: string;
+  icon: LucideIcon | null;
+  color: string;
+}[] = [
+  {
+    value: "Todas",
+    label: "Todas las categorías",
+    shortLabel: "Todas",
+    description: "Explorar todo el catálogo",
+    icon: null,
+    color: "",
+  },
+  ...superCategories.map((c) => ({
+    value: c.name,
+    label: c.name,
+    shortLabel: c.name,
+    description: c.description,
+    icon: SUPER_ICON_MAP[c.icon] ?? null,
+    color: c.color,
+  })),
+];
+
+function CategoryDropdown({
+  value,
+  onChange,
+  onOpen,
+  className = "",
+  maxLabelWidth = "max-w-[130px]",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onOpen?: () => void;
+  className?: string;
+  maxLabelWidth?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const selectedIndex = Math.max(
+    0,
+    CATEGORY_DROPDOWN_OPTIONS.findIndex((o) => o.value === value)
+  );
+  const activeOption = CATEGORY_DROPDOWN_OPTIONS[selectedIndex] ?? CATEGORY_DROPDOWN_OPTIONS[0];
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setHighlightedIndex((i) => (i + 1) % CATEGORY_DROPDOWN_OPTIONS.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setHighlightedIndex(
+          (i) => (i - 1 + CATEGORY_DROPDOWN_OPTIONS.length) % CATEGORY_DROPDOWN_OPTIONS.length
+        );
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setHighlightedIndex(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setHighlightedIndex(CATEGORY_DROPDOWN_OPTIONS.length - 1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const opt = CATEGORY_DROPDOWN_OPTIONS[highlightedIndex];
+        if (opt) {
+          onChange(opt.value);
+          setOpen(false);
+          buttonRef.current?.focus();
+        }
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, highlightedIndex, onChange]);
+
+  const handleToggle = () => {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setHighlightedIndex(selectedIndex);
+        onOpen?.();
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div ref={containerRef} className={`relative shrink-0 ${className}`}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Categoría"
+        onClick={handleToggle}
+        className={`h-10 inline-flex items-center gap-1.5 pl-2.5 pr-2 text-xs font-semibold rounded-l-md border border-r-0 border-slate-300 bg-[#EBF2FA] text-[#163A6B] hover:bg-[#DCE7F5] dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 dark:hover:bg-[#1E3A63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4E8C] dark:focus-visible:ring-[#F5C542] transition-colors cursor-pointer whitespace-nowrap${
+          open ? " bg-[#DCE7F5] dark:bg-[#1E3A63] ring-2 ring-[#1E4E8C] dark:ring-[#F5C542] z-10" : ""
+        }`}
+      >
+        <span className={`truncate ${maxLabelWidth}`}>{activeOption.shortLabel}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#1E4E8C]/80 dark:text-[#F5C542] transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+          aria-hidden
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="absolute left-0 top-[calc(100%+6px)] z-50 w-[290px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 border-t-[3px] border-t-[#1E4E8C] bg-white text-slate-900 shadow-2xl overflow-hidden dark:bg-[#0C1A2E] dark:text-slate-100 dark:border-blue-800/70 dark:border-t-[#F5C542]"
+          >
+            <div className="px-3 py-2 bg-[#F4F7FB] dark:bg-[#0B172A] border-b border-slate-200 dark:border-blue-900/60 flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#163A6B] dark:text-[#F5C542] flex items-center gap-1.5">
+                <Grid3X3 className="h-3.5 w-3.5" aria-hidden /> Categorías
+              </span>
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                {superCategories.length} líneas
+              </span>
+            </div>
+
+            <div role="listbox" aria-label="Categorías" className="max-h-[360px] overflow-y-auto p-1.5 space-y-0.5">
+              {CATEGORY_DROPDOWN_OPTIONS.map((opt, idx) => {
+                const isSelected = opt.value === value;
+                const isHighlighted = idx === highlightedIndex;
+                const OptIcon = opt.icon;
+                return (
+                  <div key={opt.value}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setHighlightedIndex(idx)}
+                      onClick={() => {
+                        onChange(opt.value);
+                        setOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md transition-colors cursor-pointer ${
+                        isSelected
+                          ? "bg-[#EBF2FA] text-[#163A6B] dark:bg-[#162D4D] dark:text-[#F5C542]"
+                          : isHighlighted
+                            ? "bg-[#F4F7FB] text-slate-900 dark:bg-[#13294B] dark:text-white"
+                            : "text-slate-800 dark:text-slate-200 hover:bg-[#F4F7FB] dark:hover:bg-[#13294B]"
+                      }`}
+                    >
+                      {opt.value === "Todas" ? (
+                        <span className="h-7 w-7 rounded-md flex items-center justify-center shrink-0 shadow-sm bg-[#1E4E8C] text-white dark:bg-[#F5C542] dark:text-[#0B172A]">
+                          <Grid3X3 className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                      ) : (
+                        <span className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 shadow-sm ${opt.color} text-white`}>
+                          {OptIcon && <OptIcon className="h-3.5 w-3.5" aria-hidden />}
+                        </span>
+                      )}
+                      <div className="flex-1 min-w-0 text-left">
+                        <div className="text-[13px] font-semibold leading-tight truncate">{opt.label}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{opt.description}</div>
+                      </div>
+                      {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1E4E8C] dark:text-[#F5C542]" aria-hidden />}
+                    </button>
+                    {idx === 0 && <div className="my-1 border-t border-slate-100 dark:border-blue-900/50" />}
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -325,7 +527,7 @@ export function Header() {
         </div>
 
         {/* MAIN HEADER */}
-        <div className="bg-white/95 backdrop-blur text-slate-900 border-b border-slate-200 shadow-sm dark:bg-[#0E1E36]/95 dark:text-white dark:border-blue-900/50 transition-colors">
+        <div className="relative z-30 bg-white/95 backdrop-blur text-slate-900 border-b border-slate-200 shadow-sm dark:bg-[#0E1E36]/95 dark:text-white dark:border-blue-900/50 transition-colors">
           <div className="container flex h-[62px] md:h-[68px] items-center gap-2 md:gap-4 px-4 relative">
             {/* Mobile menu button */}
             <button
@@ -352,25 +554,16 @@ export function Header() {
 
             {/* MEGA SEARCHBAR - desktop */}
             <div className="llama-mega-search hidden lg:flex flex-1 max-w-4xl mx-2 md:mx-4">
-              <div className="relative hidden md:flex items-center shrink-0 bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs rounded-l-md cursor-pointer hover:bg-slate-200 dark:hover:bg-[#1E3A63] focus-within:ring-2 focus-within:ring-[#1E4E8C] dark:focus-within:ring-[#F5C542] transition-colors">
-                <span className="pointer-events-none inline-flex items-center gap-1 pl-2.5 pr-1.5 py-2 font-medium whitespace-nowrap max-w-[130px]">
-                  <span className="truncate">{categoryFilter}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden />
-                </span>
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
-                  aria-label="Categoría"
-                >
-                  <option value="Todas" className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
-                  {superCategories.map((c) => (
-                    <option key={c.id} value={c.name} className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CategoryDropdown
+                value={categoryFilter}
+                onChange={handleCategoryChange}
+                onOpen={() => {
+                  setShowAutocomplete(false);
+                  setShowMega(false);
+                }}
+                className="hidden md:flex"
+                maxLabelWidth="max-w-[115px]"
+              />
               <div className="flex-1">
                 <Input
                   value={search}
@@ -516,25 +709,16 @@ export function Header() {
           {/* SEARCH ROW MOBILE/TABLET */}
           <div className="lg:hidden container pb-3 px-4 relative">
             <div className="flex">
-              <div className="relative flex items-center shrink-0 bg-slate-100 text-slate-800 border border-r-0 border-slate-300 dark:bg-[#162D4D] dark:text-slate-100 dark:border-blue-800/70 text-xs rounded-l-md focus-within:ring-2 focus-within:ring-[#1E4E8C] dark:focus-within:ring-[#F5C542]">
-                <span className="pointer-events-none inline-flex items-center gap-1 pl-2.5 pr-1.5 py-2 font-medium whitespace-nowrap max-w-[110px]">
-                  <span className="truncate">{categoryFilter}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden />
-                </span>
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
-                  aria-label="Categoría"
-                >
-                  <option value="Todas" className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">Todas</option>
-                  {superCategories.map((c) => (
-                    <option key={c.id} value={c.name} className="bg-white text-slate-900 dark:bg-[#10213A] dark:text-slate-100">
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CategoryDropdown
+                value={categoryFilter}
+                onChange={handleCategoryChange}
+                onOpen={() => {
+                  setShowAutocomplete(false);
+                  setShowMobileMenu(false);
+                }}
+                className="flex"
+                maxLabelWidth="max-w-[95px]"
+              />
               <div className="flex-1">
                 <Input
                   value={search}

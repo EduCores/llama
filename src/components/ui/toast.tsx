@@ -42,7 +42,7 @@ export function Toaster() {
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
               className={cn(
-                "pointer-events-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 border-l-4 rounded-md shadow-lg p-3 flex items-start gap-3",
+                "pointer-events-auto bg-white dark:bg-[#0C1A2E] border border-zinc-200 dark:border-zinc-700 border-l-4 rounded-md shadow-lg p-3 flex items-start gap-3",
                 accent[t.variant]
               )}
               role="status"

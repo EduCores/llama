@@ -524,7 +524,7 @@ export function FloatingButtons() {
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/agente1.png"
+                src="/agente-avatar.png"
                 alt="Agente Llama Import"
                 className="h-7 w-auto shrink-0 object-contain select-none pointer-events-none"
                 style={{
@@ -837,7 +837,7 @@ export function FloatingButtons() {
                   setAgentCollapsed(false);
                 }}
                 aria-label="Abrir chat: ¿En qué te puedo ayudar hoy?"
-                className="relative rounded-2xl bg-white dark:bg-[#10213A] text-[#163A6B] dark:text-white border-2 border-white dark:border-white px-3.5 py-2 text-xs md:text-sm font-bold shadow-[0_6px_20px_rgba(11,23,42,0.22)] whitespace-nowrap hover:border-[#F5C542] transition-colors cursor-pointer"
+                className="group relative rounded-2xl bg-[#225197] text-white border-2 border-white px-3.5 py-2 text-xs md:text-sm font-bold shadow-[0_6px_20px_rgba(11,23,42,0.22)] whitespace-nowrap hover:border-[#F5C542] transition-colors cursor-pointer"
               >
                 <span
                   aria-hidden
@@ -846,7 +846,7 @@ export function FloatingButtons() {
                 <span>¿En qué te puedo ayudar hoy?</span>
                 <span
                   aria-hidden
-                  className="absolute -right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 bg-white dark:bg-[#10213A] border-r-2 border-t-2 border-white dark:border-white"
+                  className="absolute -right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 bg-[#225197] border-r-2 border-t-2 border-white group-hover:border-[#F5C542] transition-colors"
                 />
               </motion.button>
             )}

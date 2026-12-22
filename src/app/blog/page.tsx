@@ -18,7 +18,7 @@ export default function BlogPage() {
       <p className="text-sm text-zinc-500 mt-1">Artículos mockup para captar tráfico long-tail. No son asesoría real.</p>
       <div className="grid md:grid-cols-3 gap-4 mt-6">
         {blogPosts.map((p) => (
-          <Link key={p.slug} href={`/blog/${p.slug}`} className="border rounded-lg overflow-hidden bg-white dark:bg-zinc-900 hover:shadow-lg transition block">
+          <Link key={p.slug} href={`/blog/${p.slug}`} className="border rounded-lg overflow-hidden bg-white dark:bg-[#0C1A2E] hover:shadow-lg transition block">
             <Image src={p.image} alt={p.title} width={800} height={400} className="h-40 w-full object-cover bg-zinc-50" />
             <div className="p-4">
               <div className="text-xs text-zinc-500">{p.date} • {p.author}</div>

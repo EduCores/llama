@@ -64,7 +64,7 @@ export default function CotizacionPage() {
       <p className="text-sm text-zinc-500 mt-1">Genera una cotización en TXT con tu carrito mockup. Ideal para B2B — este flujo es solo demostración.</p>
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4 text-xs text-amber-800">Productos <strong>mockup</strong>: precios y stock son de ejemplo, no representan oferta real.</div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border p-6 mt-6 grid md:grid-cols-3 gap-4">
+      <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-6 mt-6 grid md:grid-cols-3 gap-4">
         <div>
           <label className="text-sm font-medium flex items-center gap-1"><Building2 className="h-4 w-4" /> Empresa / Razón social</label>
           <Input placeholder="Constructora Demo SpA" value={empresa} onChange={(e) => setEmpresa(e.target.value)} className="mt-1" />
@@ -79,7 +79,7 @@ export default function CotizacionPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border p-6 mt-6">
+      <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-6 mt-6">
         <h2 className="font-bold">Detalle ({items.length} productos mockup)</h2>
         <div className="divide-y mt-4">
           {items.map(({ product, quantity }) => (

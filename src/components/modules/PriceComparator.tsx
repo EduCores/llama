@@ -178,7 +178,7 @@ export function PriceComparator({ product }: { product: Product }) {
 
 
           {/* Lista: Llama Import siempre arriba (con banda) + competencia ordenada */}
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900">
+          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#0C1A2E]">
             {offers.map((offer) => (
               <li
                 key={offer.storeId}

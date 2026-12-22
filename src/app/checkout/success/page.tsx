@@ -125,7 +125,7 @@ function CheckoutSuccessContent() {
 
   return (
     <div className="container py-10 max-w-3xl">
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border p-8 text-center">
+      <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-8 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo1.png"
@@ -149,7 +149,7 @@ function CheckoutSuccessContent() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border p-6 mt-6 grid md:grid-cols-2 gap-6">
+      <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-6 mt-6 grid md:grid-cols-2 gap-6">
         <div>
           <h2 className="font-bold flex items-center gap-2 mb-3">
             <FileText className="h-4 w-4" /> Detalle del pedido

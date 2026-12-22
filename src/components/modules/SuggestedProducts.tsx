@@ -21,7 +21,7 @@ export function SuggestedProducts({ products: suggested }: { products: Product[]
     <section className="mt-8">
       <div className="container">
         <div
-          className="bg-white dark:bg-zinc-900 rounded-lg border p-3 md:p-4"
+          className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-3 md:p-4"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
