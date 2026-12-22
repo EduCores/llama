@@ -37,6 +37,7 @@ import {
   RotateCcw,
   Lock,
   CreditCard,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
 import { chileRegions, getChileShipping, products, superCategories } from "@/lib/mock-data";
@@ -1144,21 +1145,21 @@ export function CustomerDataForm({
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-200 dark:border-blue-900/70 bg-white dark:bg-[#10213A] p-3 space-y-2">
+      <div className="rounded-lg border border-slate-200 dark:border-blue-900/70 bg-white dark:bg-[#10213A] px-3.5 py-3 space-y-2">
         <div className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
           <CreditCard className="h-4 w-4 text-[#1E4E8C] dark:text-[#F5C542]" /> Método de pago
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="flex flex-col gap-2">
           {paymentOptions.map((m) => (
             <label
               key={m.id}
-              className={`border rounded-lg p-2.5 cursor-pointer flex flex-col gap-1 transition-colors ${
+              className={`border rounded-lg px-3 py-2.5 cursor-pointer flex items-center justify-between gap-2.5 transition-colors ${
                 paymentMethod === m.id
-                  ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B]"
+                  ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B] ring-1 ring-[#1E4E8C]/30 dark:ring-[#F5C542]/40"
                   : "border-slate-200 dark:border-blue-900/60 hover:border-slate-300 dark:hover:border-blue-700"
               }`}
             >
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <input
                   type="radio"
                   name="agent-payment"
@@ -1168,14 +1169,21 @@ export function CustomerDataForm({
                     setPaymentMethod(m.id);
                     patchDraft({ paymentMethod: m.id });
                   }}
-                  className="accent-[#1E4E8C] dark:accent-[#F5C542]"
+                  className="h-4 w-4 shrink-0 accent-[#1E4E8C] dark:accent-[#F5C542]"
                 />
-                <span className="font-bold text-xs text-slate-900 dark:text-slate-100">{m.label}</span>
+                <div className="min-w-0">
+                  <span className="block font-bold text-[13px] leading-tight text-slate-900 dark:text-slate-100 truncate">
+                    {m.label}
+                  </span>
+                  <span className="block text-[11px] leading-tight text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {m.desc}
+                  </span>
+                </div>
               </div>
               {m.logo ? (
                 <span
                   data-testid="agent-payment-option-logo-chip"
-                  className="mt-0.5 inline-flex h-8 items-center self-start rounded-md border border-zinc-700/60 bg-[#163A6B] px-2 py-1"
+                  className="inline-flex h-8 items-center rounded-md border border-zinc-700/60 bg-[#163A6B] px-2 py-1 shrink-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -1183,12 +1191,16 @@ export function CustomerDataForm({
                     alt={m.logoAlt ?? m.label}
                     width={m.logoW}
                     height={m.logoH}
-                    className="h-5 w-auto max-w-[92px] object-contain"
+                    className="h-5 w-auto max-w-[88px] object-contain"
                     decoding="async"
                   />
                 </span>
-              ) : null}
-              <span className="mt-auto pt-0.5 text-xs text-slate-500 dark:text-slate-400">{m.desc}</span>
+              ) : (
+                <span className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 dark:border-blue-800/70 bg-slate-100 dark:bg-[#162D4D] px-2.5 text-[11px] font-bold text-[#163A6B] dark:text-[#F5C542] shrink-0">
+                  <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>B2B</span>
+                </span>
+              )}
             </label>
           ))}
         </div>

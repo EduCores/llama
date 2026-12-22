@@ -3,9 +3,11 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Order, PaymentMethod } from "@/types";
+import type { OrderStatus } from "@/data/provider";
 import { formatCLP } from "@/lib/utils";
+import { saveOrderToSession } from "@/lib/checkout-client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Truck, Download, ArrowLeft, FileText, XCircle } from "lucide-react";
+import { CheckCircle2, Truck, Download, ArrowLeft, FileText, XCircle, Loader2 } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useAgent } from "@/store/agent";
 import { MetaPurchaseTracker } from "@/components/modules/MetaPurchaseTracker";
@@ -16,12 +18,36 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   transferencia: "Transferencia B2B",
 };
 
+function mapQueryStatusToOrderStatus(statusParam: string | null): OrderStatus | null {
+  switch (statusParam) {
+    case "approved":
+      return "approved";
+    case "failure":
+    case "rejected":
+    case "cancelled":
+      return "rejected";
+    case "pending":
+    case "in_process":
+    case "authorized":
+      return "pending";
+    default:
+      return null;
+  }
+}
+
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
   const gateway = searchParams.get("gateway");
-  const statusParam = searchParams.get("status");
+  const statusParam = searchParams.get("status") || searchParams.get("collection_status");
+  const paymentIdParam = searchParams.get("payment_id") || searchParams.get("collection_id");
+  const externalRefParam = searchParams.get("external_reference") || searchParams.get("ref");
+  const shouldVerifyMp = gateway === "mercadopago" && Boolean(paymentIdParam || externalRefParam);
+
   const [order, setOrder] = useState<Order | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [verifyingMp, setVerifyingMp] = useState(shouldVerifyMp);
+  const [mpStatus, setMpStatus] = useState<OrderStatus | null>(null);
+  const [mpPaymentId, setMpPaymentId] = useState<string | null>(paymentIdParam);
   const { clearCart } = useCart();
 
   useEffect(() => {
@@ -37,13 +63,63 @@ function CheckoutSuccessContent() {
   }, []);
 
   useEffect(() => {
-    if (loaded && order && !(gateway === "mercadopago" && (statusParam === "failure" || statusParam === "pending"))) {
-      useAgent.getState().syncExternalOrderConfirmation(order);
+    if (!shouldVerifyMp) {
+      setVerifyingMp(false);
+      return;
     }
-    if (loaded && order && gateway === "mercadopago" && statusParam !== "failure" && statusParam !== "pending") {
+
+    let cancelled = false;
+    setVerifyingMp(true);
+
+    const qs = new URLSearchParams();
+    if (paymentIdParam) qs.set("payment_id", paymentIdParam);
+    if (externalRefParam) qs.set("ref", externalRefParam);
+
+    fetch(`/api/mercadopago/verify?${qs.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.status) setMpStatus(data.status as OrderStatus);
+        if (data?.paymentId) setMpPaymentId(String(data.paymentId));
+        if (data?.order) {
+          setOrder((prev) => {
+            if (prev) return prev;
+            const fetched = data.order as Order;
+            saveOrderToSession(fetched);
+            return fetched;
+          });
+        }
+      })
+      .catch((err) => {
+        console.warn("[CheckoutSuccess] No se pudo verificar pago MP:", err);
+      })
+      .finally(() => {
+        if (!cancelled) setVerifyingMp(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldVerifyMp, paymentIdParam, externalRefParam]);
+
+  const effectiveMpStatus: OrderStatus | null =
+    gateway !== "mercadopago"
+      ? null
+      : mpStatus ?? mapQueryStatusToOrderStatus(statusParam) ?? "pending";
+
+  const isMpFailure =
+    gateway === "mercadopago" && (effectiveMpStatus === "rejected" || effectiveMpStatus === "failed");
+  const isMpPending = gateway === "mercadopago" && effectiveMpStatus === "pending";
+  const isConfirmed =
+    gateway !== "mercadopago" || (!verifyingMp && effectiveMpStatus === "approved");
+
+  useEffect(() => {
+    if (!loaded || !order || !isConfirmed) return;
+    useAgent.getState().syncExternalOrderConfirmation(order);
+    if (gateway === "mercadopago") {
       clearCart();
     }
-  }, [loaded, order, gateway, statusParam, clearCart]);
+  }, [loaded, order, isConfirmed, gateway, clearCart]);
 
   const downloadReceipt = () => {
     if (!order) return;
@@ -51,6 +127,7 @@ function CheckoutSuccessContent() {
       "LLAMA IMPORT — COMPROBANTE DE PEDIDO",
       "====================================",
       `Orden: ${order.orderId}`,
+      ...(mpPaymentId ? [`ID Pago MercadoPago: #${mpPaymentId}`] : []),
       `Fecha: ${new Date(order.createdAt).toLocaleString("es-CL")}`,
       "",
       "CLIENTE",
@@ -79,8 +156,13 @@ function CheckoutSuccessContent() {
     URL.revokeObjectURL(url);
   };
 
-  if (!loaded) {
-    return <div className="container py-24 text-center text-zinc-500">Cargando comprobante…</div>;
+  if (!loaded || verifyingMp) {
+    return (
+      <div className="container py-24 text-center text-zinc-500 flex flex-col items-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-[#1E4E8C] dark:text-[#F5C542]" />
+        <p>{verifyingMp ? "Verificando pago con MercadoPago…" : "Cargando comprobante…"}</p>
+      </div>
+    );
   }
 
   if (!order) {
@@ -95,12 +177,15 @@ function CheckoutSuccessContent() {
     );
   }
 
-  if (gateway === "mercadopago" && statusParam === "failure") {
+  if (isMpFailure) {
     return (
       <div className="container py-16 max-w-xl text-center">
         <XCircle className="h-16 w-16 text-red-500 mx-auto" />
         <h1 className="text-2xl font-black mt-4">Pago no completado</h1>
         <p className="text-zinc-500 mt-2">MercadoPago no aprobó el pago. Puedes reintentar o elegir otro método.</p>
+        {mpPaymentId && (
+          <p className="text-sm text-zinc-400 mt-1">ID Pago MercadoPago: #{mpPaymentId}</p>
+        )}
         <div className="flex gap-3 justify-center mt-6">
           <Link href="/checkout"><Button variant="brand">Reintentar</Button></Link>
           <Link href="/"><Button variant="outline">Volver a la tienda</Button></Link>
@@ -109,13 +194,16 @@ function CheckoutSuccessContent() {
     );
   }
 
-  if (gateway === "mercadopago" && statusParam === "pending") {
+  if (isMpPending) {
     return (
       <div className="container py-16 max-w-xl text-center">
         <CheckCircle2 className="h-16 w-16 text-amber-500 mx-auto" />
         <h1 className="text-2xl font-black mt-4">Pago pendiente</h1>
         <p className="text-zinc-500 mt-2">MercadoPago marcó el pago como pendiente. Te avisaremos por email cuando se acredite.</p>
-        <p className="text-sm text-zinc-400 mt-1">Ref: {order.orderId} — Revisa tu email {order.customer.email}</p>
+        <p className="text-sm text-zinc-400 mt-1">
+          Ref: {order.orderId}
+          {mpPaymentId ? ` — ID Pago MercadoPago: #${mpPaymentId}` : ""} — Revisa tu email {order.customer.email}
+        </p>
         <div className="flex gap-3 justify-center mt-6">
           <Link href="/"><Button variant="brand">Volver a la tienda</Button></Link>
         </div>
@@ -125,6 +213,7 @@ function CheckoutSuccessContent() {
 
   return (
     <div className="container py-10 max-w-3xl">
+      <MetaPurchaseTracker when={isConfirmed && Boolean(order)} />
       <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-8 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -137,6 +226,11 @@ function CheckoutSuccessContent() {
         <p className="text-zinc-500 mt-1">
           Gracias <strong>{order.customer.nombre}</strong>. Hemos recibido tu pedido <strong>{order.orderId}</strong>.
         </p>
+        {mpPaymentId && (
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2">
+            ID Pago MercadoPago: <strong>#{mpPaymentId}</strong>
+          </p>
+        )}
         <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
           <Button variant="outline" onClick={downloadReceipt}>
             <Download className="h-4 w-4" /> Descargar comprobante
@@ -191,6 +285,9 @@ function CheckoutSuccessContent() {
             </h2>
             <ul className="text-sm space-y-2">
               <li className="flex justify-between"><span className="text-zinc-500">Método de pago</span><span className="font-medium">{PAYMENT_LABELS[order.paymentMethod]}</span></li>
+              {mpPaymentId && (
+                <li className="flex justify-between"><span className="text-zinc-500">ID Pago MP</span><span className="font-medium">#{mpPaymentId}</span></li>
+              )}
               <li className="flex justify-between"><span className="text-zinc-500">Dirección</span><span className="font-medium text-right max-w-[60%]">{order.customer.direccion}</span></li>
               <li className="flex justify-between"><span className="text-zinc-500">Comuna / Región</span><span className="font-medium text-right max-w-[60%]">{order.comuna} — {order.region}</span></li>
               <li className="flex justify-between"><span className="text-zinc-500">Entrega estimada</span><span className="font-medium">{order.estimatedDays}</span></li>
@@ -219,20 +316,6 @@ export default function CheckoutSuccessPage() {
   return (
     <Suspense fallback={<div className="container py-24 text-center text-zinc-500">Cargando...</div>}>
       <CheckoutSuccessContent />
-      <PurchaseGate />
     </Suspense>
   );
-}
-
-/** Dispara Purchase solo en estados de éxito (no en failure/pending de MercadoPago). */
-function PurchaseGate() {
-  return <PurchaseGateInner />;
-}
-
-function PurchaseGateInner() {
-  const searchParams = useSearchParams();
-  const gateway = searchParams.get("gateway");
-  const statusParam = searchParams.get("status");
-  const ok = gateway !== "mercadopago" || (statusParam !== "failure" && statusParam !== "pending");
-  return <MetaPurchaseTracker when={ok} />;
 }

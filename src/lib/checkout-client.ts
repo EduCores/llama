@@ -3,6 +3,7 @@
 import type { Order } from "@/types";
 import type { ConfirmedOrder } from "@/lib/llama-agent-types";
 import { DEFAULT_CHECKOUT_REGION } from "@/store/checkout-draft";
+import { normalizeExternalRef } from "@/lib/utils";
 
 export function buildOrderFromConfirmed(order: ConfirmedOrder): Order {
   return {
@@ -51,15 +52,22 @@ export async function executePaymentGateway(params: {
 
   saveOrderToSession(order);
 
-  if (persistToApi) {
-    fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(order),
-    }).catch(() => {});
-  }
+  const buyOrder = normalizeExternalRef(order.orderId);
 
-  const buyOrder = order.orderId.replace(/^#/, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 26);
+  if (persistToApi) {
+    try {
+      const saveRes = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...order, gatewayRef: buyOrder }),
+      });
+      if (!saveRes.ok) {
+        console.warn("[checkout] No se pudo persistir la orden previa al pago:", saveRes.status);
+      }
+    } catch (err) {
+      console.warn("[checkout] Error persistiendo orden previa al pago:", err);
+    }
+  }
 
   if (order.paymentMethod === "transferencia") {
     clearCart();
@@ -87,22 +95,25 @@ export async function executePaymentGateway(params: {
   if (order.paymentMethod === "mercadopago") {
     const origin = window.location.origin;
     const mpItems = order.items.map((it) => ({
+      id: it.id,
       title: it.name,
       quantity: it.quantity,
       unit_price: it.price,
     }));
+    const refQuery = `&ref=${encodeURIComponent(buyOrder)}`;
 
     const res = await fetch("/api/mercadopago", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: mpItems,
-        payer: { email: order.customer.email },
+        shippingCost: order.shippingCost,
+        payer: { name: order.customer.nombre, email: order.customer.email },
         externalReference: buyOrder,
         backUrls: {
-          success: `${origin}/checkout/success?gateway=mercadopago`,
-          failure: `${origin}/checkout/success?gateway=mercadopago&status=failure`,
-          pending: `${origin}/checkout/success?gateway=mercadopago&status=pending`,
+          success: `${origin}/checkout/success?gateway=mercadopago${refQuery}`,
+          failure: `${origin}/checkout/success?gateway=mercadopago&status=failure${refQuery}`,
+          pending: `${origin}/checkout/success?gateway=mercadopago&status=pending${refQuery}`,
         },
         notificationUrl: `${origin}/api/mercadopago/webhook`,
       }),
@@ -110,7 +121,7 @@ export async function executePaymentGateway(params: {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Error creando preferencia MercadoPago");
 
-    const redirectUrl = json.init_point || json.sandbox_init_point;
+    const redirectUrl = json.redirect_url || json.init_point || json.sandbox_init_point;
     if (!redirectUrl) throw new Error("MercadoPago no devolvió init_point");
     window.location.href = redirectUrl;
   }

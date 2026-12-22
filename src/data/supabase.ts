@@ -1,5 +1,6 @@
 import type { DataProvider, OrderStatus, OrderSaveOptions, StoredOrder, TenantContext } from "./provider";
 import type { Order, Product } from "@/types";
+import { normalizeExternalRef } from "@/lib/utils";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -60,7 +61,7 @@ export function createSupabaseProvider(url: string, serviceKey: string, tenantId
             grand_total: order.grandTotal,
             payment_method: order.paymentMethod,
             payment_status: "pending",
-            gateway_ref: opts?.gatewayRef ?? order.orderId.replace("#ORD-", "ORD"),
+            gateway_ref: opts?.gatewayRef ?? normalizeExternalRef(order.orderId),
             region: order.region,
             comuna: order.comuna,
           })

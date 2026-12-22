@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import type { Order } from "@/types";
+import { normalizeExternalRef } from "@/lib/utils";
 
 export type OrderStatus = "pending" | "approved" | "rejected" | "failed";
 
@@ -29,7 +30,7 @@ export function getAllOrders(): StoredOrder[] {
 }
 
 export function externalRefFor(orderId: string): string {
-  return orderId.replace("#ORD-", "ORD");
+  return normalizeExternalRef(orderId);
 }
 
 export function saveOrder(

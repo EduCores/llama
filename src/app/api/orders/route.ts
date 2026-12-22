@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/data";
 import type { Order } from "@/types";
+import { normalizeExternalRef } from "@/lib/utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,12 +13,17 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: NextRequest) {
   try {
-    const order = await req.json();
+    const body = await req.json();
+    const { gatewayRef, ...order } = body ?? {};
     if (!order?.orderId || !Array.isArray(order.items) || typeof order.grandTotal !== "number") {
       return NextResponse.json({ error: "Orden inválida" }, { status: 400 });
     }
-    const stored = await db.orders.save(order as Order);
-    return NextResponse.json({ ok: true, orderId: stored.orderId, status: stored.status });
+    const resolvedRef =
+      typeof gatewayRef === "string" && gatewayRef.trim()
+        ? gatewayRef.trim()
+        : normalizeExternalRef(order.orderId);
+    const stored = await db.orders.save(order as Order, { gatewayRef: resolvedRef });
+    return NextResponse.json({ ok: true, orderId: stored.orderId, gatewayRef: stored.gatewayRef, status: stored.status });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Error guardando la orden";
     console.error("[orders POST] ", msg);

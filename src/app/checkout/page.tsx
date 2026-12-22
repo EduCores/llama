@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Truck, Lock, CreditCard } from "lucide-react";
+import { Truck, Lock, CreditCard, Landmark } from "lucide-react";
 import { toast } from "@/store/toast";
 import { useCheckoutDraft } from "@/store/checkout-draft";
 import { useAgent } from "@/store/agent";
@@ -270,8 +270,8 @@ export default function CheckoutPage() {
           </div>
 
           <ShippingRegionComunaSelect
-            className="grid md:grid-cols-3 gap-4"
-            comunaClassName="md:col-span-2"
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            comunaClassName="mt-0"
             region={region}
             comuna={comunaValue}
             comunaError={errors.comuna?.message}
@@ -299,15 +299,17 @@ export default function CheckoutPage() {
             <h3 className="font-bold mb-3 flex items-center gap-2">
               <CreditCard className="h-4 w-4" /> Método de pago
             </h3>
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {PAYMENT_OPTIONS.map((m) => (
                 <label
                   key={m.id}
-                  className={`border rounded-lg p-3 cursor-pointer flex flex-col gap-1 transition ${
-                    paymentMethod === m.id ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B]" : "hover:border-zinc-300"
+                  className={`border rounded-lg px-3.5 py-3 cursor-pointer flex flex-row items-center justify-between gap-3 sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 transition ${
+                    paymentMethod === m.id
+                      ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B] ring-1 ring-[#1E4E8C]/30 dark:ring-[#F5C542]/40"
+                      : "border-slate-200 dark:border-blue-900/60 hover:border-zinc-300 dark:hover:border-blue-700"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <input
                       type="radio"
                       name="payment"
@@ -317,15 +319,18 @@ export default function CheckoutPage() {
                         setPaymentMethod(m.id as PaymentMethod);
                         useCheckoutDraft.getState().patchDraft({ paymentMethod: m.id as PaymentMethod });
                       }}
-                      className="accent-[#1E4E8C] dark:accent-[#F5C542]"
+                      className="h-4 w-4 shrink-0 accent-[#1E4E8C] dark:accent-[#F5C542]"
                     />
-                    <span className="font-bold text-sm">{m.label}</span>
+                    <div className="min-w-0">
+                      <span className="block font-bold text-sm leading-tight truncate">{m.label}</span>
+                      <span className="block sm:hidden text-xs text-zinc-500 dark:text-slate-400 leading-tight mt-0.5 truncate">{m.desc}</span>
+                    </div>
                   </div>
                   {m.logo ? (
                     <span
                       data-testid="payment-option-logo-chip"
                       /* Chip oscuro obligatorio: los .webp son el arte blanco del logo. */
-                      className="mt-1 inline-flex h-10 items-center self-start rounded-md border border-zinc-700/60 bg-[#163A6B] px-3 py-1.5"
+                      className="inline-flex h-9 sm:h-10 items-center self-center sm:self-start rounded-md border border-zinc-700/60 bg-[#163A6B] px-2.5 sm:px-3 py-1.5 shrink-0"
                     >
                       <img
                         src={m.logo}
@@ -336,8 +341,13 @@ export default function CheckoutPage() {
                         decoding="async"
                       />
                     </span>
-                  ) : null}
-                  <span className="mt-auto pt-1 text-xs text-zinc-500">{m.desc}</span>
+                  ) : (
+                    <span className="inline-flex h-9 sm:h-10 items-center gap-1.5 self-center sm:self-start rounded-md border border-slate-200 dark:border-blue-800/70 bg-slate-100 dark:bg-[#162D4D] px-2.5 sm:px-3 text-xs font-bold text-[#163A6B] dark:text-[#F5C542] shrink-0">
+                      <Landmark className="h-4 w-4 shrink-0" aria-hidden />
+                      <span>B2B</span>
+                    </span>
+                  )}
+                  <span className="hidden sm:block sm:mt-auto pt-0.5 text-xs text-zinc-500 dark:text-slate-400">{m.desc}</span>
                 </label>
               ))}
             </div>

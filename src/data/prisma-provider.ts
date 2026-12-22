@@ -1,5 +1,6 @@
 import type { DataProvider, OrderStatus, OrderSaveOptions, StoredOrder, TenantContext } from "./provider";
 import type { Order, Product } from "@/types";
+import { normalizeExternalRef } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -169,7 +170,7 @@ export function createPrismaProvider(defaultTenant: string): DataProvider {
             grandTotal: Math.round(order.grandTotal),
             paymentMethod: order.paymentMethod,
             paymentStatus: "pending",
-            gatewayRef: opts?.gatewayRef ?? order.orderId.replace("#ORD-", "ORD"),
+            gatewayRef: opts?.gatewayRef ?? normalizeExternalRef(order.orderId),
             region: order.region,
             comuna: order.comuna,
           },

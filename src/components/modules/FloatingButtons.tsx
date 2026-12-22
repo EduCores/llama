@@ -252,6 +252,12 @@ export function FloatingButtons() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const [showGreetingBubble, setShowGreetingBubble] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setShowGreetingBubble(false), 30_000);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     return () => {
       recognitionRef.current?.stop();
@@ -825,13 +831,13 @@ export function FloatingButtons() {
 
         <div className="relative flex items-center gap-2.5">
           <AnimatePresence>
-            {(!agentOpen || agentCollapsed) && (
+            {showGreetingBubble && (!agentOpen || agentCollapsed) && (
               <motion.button
                 type="button"
                 initial={{ opacity: 0, x: 10, scale: 0.95 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: 10, scale: 0.95 }}
-                transition={{ duration: 0.22 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
                 onClick={() => {
                   setAgentOpen(true);
                   setAgentCollapsed(false);
