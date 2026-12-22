@@ -11,7 +11,6 @@ import { formatCLP } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Bot,
   Check,
   ShoppingCart,
   User,
@@ -402,7 +401,8 @@ export function Header() {
                     onClick={() => (search.trim() ? goToSearch() : setAgentOpen(true))}
                     className="h-10 rounded-l-none rounded-r-md bg-[#F5C542] hover:bg-[#E5AF1E] dark:bg-[#F5C542] dark:hover:bg-[#E5AF1E] text-[#0B172A] dark:text-[#0B172A] px-4 border border-l-0 border-slate-300 dark:border-blue-800/70"
                   >
-                    <Bot className="h-5 w-5" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/llama.png" alt="" aria-hidden="true" className="h-7 w-auto object-contain select-none pointer-events-none" />
                   </Button>
                 </div>
                 {showAutocomplete && filteredProducts.length > 0 && (
@@ -612,7 +612,8 @@ export function Header() {
                 onClick={() => (search.trim() ? goToSearch() : setAgentOpen(true))}
                 className="h-10 rounded-l-none rounded-r-md bg-[#F5C542] hover:bg-[#E5AF1E] dark:bg-[#F5C542] dark:hover:bg-[#E5AF1E] text-[#0B172A] dark:text-[#0B172A] px-4 md:px-5 border border-l-0 border-slate-300 dark:border-blue-800/70"
               >
-                <Bot className="h-5 w-5" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/llama.png" alt="" aria-hidden="true" className="h-7 w-auto object-contain select-none pointer-events-none" />
               </Button>
             </div>
 
@@ -766,7 +767,8 @@ export function Header() {
                 onClick={() => (search.trim() ? goToSearch() : setAgentOpen(true))}
                 className="h-10 rounded-l-none rounded-r-md bg-[#F5C542] hover:bg-[#E5AF1E] dark:bg-[#F5C542] dark:hover:bg-[#E5AF1E] text-[#0B172A] dark:text-[#0B172A] px-4 border border-l-0 border-slate-300 dark:border-blue-800/70"
               >
-                <Bot className="h-5 w-5" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/llama.png" alt="" aria-hidden="true" className="h-7 w-auto object-contain select-none pointer-events-none" />
               </Button>
             </div>
           </div>

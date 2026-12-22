@@ -880,11 +880,15 @@ export function FloatingButtons() {
             }`}
             aria-label="Agente IA Llama Import"
           >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-1 bottom-1 top-4 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(11,23,42,0.55)_0%,rgba(11,23,42,0.28)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(11,23,42,0.55)_50%,transparent_76%)] blur-xl scale-110"
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/agente1.png"
               alt="Agente IA Llama Import"
-              className="h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_10px_22px_rgba(11,23,42,0.45))_drop-shadow(0_3px_8px_rgba(11,23,42,0.28))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_16px_rgba(255,255,255,0.22))_drop-shadow(0_10px_24px_rgba(0,0,0,0.65))]"
+              className="relative z-10 h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_12px_26px_rgba(11,23,42,0.52))_drop-shadow(0_4px_10px_rgba(11,23,42,0.32))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_18px_rgba(255,255,255,0.24))_drop-shadow(0_14px_28px_rgba(0,0,0,0.82))]"
             />
           </motion.button>
         </div>
@@ -898,7 +902,7 @@ export function FloatingButtons() {
           transition={{ delay: 0.6, type: "spring", stiffness: 260, damping: 18 }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className="relative mr-[30px] h-[67px] w-[67px] md:h-16 md:w-16 rounded-full rounded-full-keep bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:bg-[#128C7E] transition-colors"
+          className="relative mr-[25px] h-[67px] w-[67px] md:h-16 md:w-16 rounded-full rounded-full-keep bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:bg-[#128C7E] transition-colors"
           aria-label="Contactar por WhatsApp"
         >
           <span
