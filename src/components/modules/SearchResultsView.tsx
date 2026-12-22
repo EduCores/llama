@@ -4,19 +4,31 @@ import Link from "next/link";
 import { Product, SuperCategory } from "@/types";
 import { ProductCard } from "./ProductCard";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, X, SearchX, Search } from "lucide-react";
+import { SlidersHorizontal, X, SearchX, Search, Flame } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-type Sort = "popular" | "price-asc" | "price-desc";
+type Sort = "popular" | "discount" | "price-asc" | "price-desc";
 
-// Vista de resultados de búsqueda genérica (/busqueda?q=...): replica los filtros de CategoryView
-// (orden, rango de precio, SEC, B2B) pero sobre TODO el catálogo, sin quedar atado a una categoría.
-export function SearchResultsView({ query, results, categories }: { query: string; results: Product[]; categories: SuperCategory[] }) {
+// Vista de resultados de búsqueda genérica (/busqueda?q=...) y ofertas (/ofertas): replica los filtros de CategoryView
+// (orden, rango de precio, SEC, B2B) sobre TODO el catálogo, sin quedar atado a una categoría.
+export function SearchResultsView({
+  query,
+  results,
+  categories,
+  mode = "search",
+}: {
+  query: string;
+  results: Product[];
+  categories: SuperCategory[];
+  mode?: "search" | "offers";
+}) {
+  const isOffers = mode === "offers";
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
   const [onlySec, setOnlySec] = useState(false);
   const [onlyB2B, setOnlyB2B] = useState(false);
-  const [sort, setSort] = useState<Sort>("popular");
+  const [onlyFlash, setOnlyFlash] = useState(false);
+  const [sort, setSort] = useState<Sort>(isOffers ? "discount" : "popular");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const resetFilters = () => {
@@ -24,20 +36,33 @@ export function SearchResultsView({ query, results, categories }: { query: strin
     setPriceMax("");
     setOnlySec(false);
     setOnlyB2B(false);
-    setSort("popular");
+    setOnlyFlash(false);
+    setSort(isOffers ? "discount" : "popular");
   };
 
   const filtered = useMemo(() => {
     const min = priceMin ? Number(priceMin) : 0;
     const max = priceMax ? Number(priceMax) : Infinity;
     let result = results.filter((p) => p.price >= min && p.price <= max);
+    if (isOffers && onlyFlash) result = result.filter((p) => p.isFlashSale);
     if (onlySec) result = result.filter((p) => p.secCertified);
     if (onlyB2B) result = result.filter((p) => (p.tierPrices?.length ?? 0) > 0);
-    if (sort === "price-asc") result = [...result].sort((a, b) => a.price - b.price);
-    else if (sort === "price-desc") result = [...result].sort((a, b) => b.price - a.price);
-    else result = [...result].sort((a, b) => b.soldCount - a.soldCount);
+    if (sort === "discount") {
+      result = [...result].sort(
+        (a, b) =>
+          (b.isFlashSale ? 1 : 0) - (a.isFlashSale ? 1 : 0) ||
+          (b.discount ?? 0) - (a.discount ?? 0) ||
+          b.soldCount - a.soldCount
+      );
+    } else if (sort === "price-asc") {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sort === "price-desc") {
+      result = [...result].sort((a, b) => b.price - a.price);
+    } else {
+      result = [...result].sort((a, b) => b.soldCount - a.soldCount);
+    }
     return result;
-  }, [results, priceMin, priceMax, onlySec, onlyB2B, sort]);
+  }, [results, priceMin, priceMax, onlySec, onlyB2B, onlyFlash, isOffers, sort]);
 
   const Filters = (
     <div className="space-y-6">
@@ -48,6 +73,7 @@ export function SearchResultsView({ query, results, categories }: { query: strin
           onChange={(e) => setSort(e.target.value as Sort)}
           className="mt-1.5 w-full border rounded-md h-9 px-2 text-sm bg-white dark:bg-[#0C1A2E]"
         >
+          {isOffers && <option value="discount">Mayor descuento</option>}
           <option value="popular">Más populares</option>
           <option value="price-asc">Precio: menor a mayor</option>
           <option value="price-desc">Precio: mayor a menor</option>
@@ -77,6 +103,12 @@ export function SearchResultsView({ query, results, categories }: { query: strin
       </div>
 
       <div className="space-y-3 border-t pt-4">
+        {isOffers && (
+          <label className="flex items-center gap-2.5 text-sm cursor-pointer select-none">
+            <input type="checkbox" checked={onlyFlash} onChange={(e) => setOnlyFlash(e.target.checked)} className="h-4 w-4 accent-[#1E4E8C] dark:accent-[#F5C542]" />
+            Solo Ofertas Relámpago
+          </label>
+        )}
         <label className="flex items-center gap-2.5 text-sm cursor-pointer select-none">
           <input type="checkbox" checked={onlySec} onChange={(e) => setOnlySec(e.target.checked)} className="h-4 w-4 accent-[#1E4E8C] dark:accent-[#F5C542]" />
           Solo certificados SEC
@@ -94,18 +126,29 @@ export function SearchResultsView({ query, results, categories }: { query: strin
       <nav className="text-xs text-zinc-500 mb-3 flex items-center gap-1" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-[#1E4E8C] dark:hover:text-[#F5C542] hover:underline">Inicio</Link>
         <span>/</span>
-        <span className="text-zinc-700 dark:text-zinc-300 font-medium">Búsqueda</span>
+        <span className="text-zinc-700 dark:text-zinc-300 font-medium">{isOffers ? "Ofertas" : "Búsqueda"}</span>
       </nav>
 
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-black flex items-center gap-2">
-          <Search className="h-6 w-6 md:h-7 md:w-7 text-[#1E4E8C] dark:text-[#F5C542]" />
-          {query ? <>Resultados para &quot;{query}&quot;</> : "Buscador del catálogo"}
+          {isOffers ? (
+            <>
+              <Flame className="h-6 w-6 md:h-7 md:w-7 text-[#1E4E8C] dark:text-[#F5C542]" />
+              Todas las Ofertas
+            </>
+          ) : (
+            <>
+              <Search className="h-6 w-6 md:h-7 md:w-7 text-[#1E4E8C] dark:text-[#F5C542]" />
+              {query ? <>Resultados para &quot;{query}&quot;</> : "Buscador del catálogo"}
+            </>
+          )}
         </h1>
         <p className="text-sm text-zinc-500 mt-1">
-          {query
-            ? `${results.length} ${results.length === 1 ? "producto encontrado" : "productos encontrados"} en todas las categorías`
-            : "Escribe en el buscador (arriba) o pídele al Agente Star lo que necesitas para ver todos los resultados aquí."}
+          {isOffers
+            ? `${results.length} ${results.length === 1 ? "producto en oferta" : "productos en oferta"} en todas las categorías`
+            : query
+              ? `${results.length} ${results.length === 1 ? "producto encontrado" : "productos encontrados"} en todas las categorías`
+              : "Escribe en el buscador (arriba) o pídele al Agente Star lo que necesitas para ver todos los resultados aquí."}
         </p>
 
         {categories.length > 0 && (
@@ -143,12 +186,18 @@ export function SearchResultsView({ query, results, categories }: { query: strin
             <div className="bg-white dark:bg-[#0C1A2E] rounded-lg border p-12 text-center">
               <SearchX className="h-12 w-12 text-zinc-300 mx-auto" />
               <p className="font-bold text-lg mt-3">
-                {query ? `No encontramos resultados para "${query}"` : "Aún no hay nada que mostrar"}
+                {isOffers
+                  ? "No hay ofertas con estos filtros"
+                  : query
+                    ? `No encontramos resultados para "${query}"`
+                    : "Aún no hay nada que mostrar"}
               </p>
               <p className="text-sm text-zinc-500 mt-1">
-                {query
-                  ? "Prueba con otro término (ej: taladro, proyector LED, multímetro) o revisa las categorías."
-                  : "Usa el buscador del header o el agente Star para encontrar productos."}
+                {isOffers
+                  ? "Prueba ajustando el rango de precio o desactivando filtros."
+                  : query
+                    ? "Prueba con otro término (ej: taladro, proyector LED, multímetro) o revisa las categorías."
+                    : "Usa el buscador del header o el agente Star para encontrar productos."}
               </p>
               {results.length > 0 && (
                 <Button className="mt-5" variant="brand" onClick={resetFilters}>Resetear filtros</Button>
@@ -159,7 +208,7 @@ export function SearchResultsView({ query, results, categories }: { query: strin
               <p className="text-sm text-zinc-500 mb-3 hidden lg:block">{filtered.length} productos encontrados</p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                 {filtered.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} showOriginalPrice={isOffers} />
                 ))}
               </div>
             </>
@@ -186,7 +235,7 @@ export function SearchResultsView({ query, results, categories }: { query: strin
                 <h2 className="font-bold flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4" /> Filtros
                 </h2>
-                <button onClick={() => setMobileOpen(false)} className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded" aria-label="Cerrar">
+                <button onClick={() => setMobileOpen(false)} className="p-1 hover:bg-slate-100 dark:hover:bg-[#162D4D] rounded" aria-label="Cerrar">
                   <X className="h-5 w-5" />
                 </button>
               </div>

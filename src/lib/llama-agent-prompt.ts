@@ -2,7 +2,7 @@ import type { HarnessState } from "./llama-agent-types";
 import { fmtCLP } from "./llama-agent-protocol";
 
 export const GREETING_MESSAGE =
-  "¡Hola! Soy tu guía de compras en Llama Import. Elige cómo quieres empezar y avanzamos paso a paso con toques rápidos:\nMISION_INICIO";
+  "¡Hola! Soy tu guía de compras. Elige cómo quieres empezar y avanzamos paso a paso:\nMISION_INICIO";
 
 export function formatTodaySpanish(): string {
   const days = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];

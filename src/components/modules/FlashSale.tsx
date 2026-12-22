@@ -65,7 +65,7 @@ export function FlashSale() {
                 </div>
               ))}
             </div>
-            <Link href="/busqueda" className="ml-auto text-sm font-bold flex items-center gap-1 text-[#F5C542] hover:underline">
+            <Link href="/ofertas" className="ml-auto text-sm font-bold flex items-center gap-1 text-[#F5C542] hover:underline">
               Ver todas <ChevronRight className="h-4 w-4" />
             </Link>
           </div>

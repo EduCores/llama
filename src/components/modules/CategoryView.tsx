@@ -176,7 +176,7 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
                 <h2 className="font-bold flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4" /> Filtros
                 </h2>
-                <button onClick={() => setMobileOpen(false)} className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded" aria-label="Cerrar">
+                <button onClick={() => setMobileOpen(false)} className="p-1 hover:bg-slate-100 dark:hover:bg-[#162D4D] rounded" aria-label="Cerrar">
                   <X className="h-5 w-5" />
                 </button>
               </div>

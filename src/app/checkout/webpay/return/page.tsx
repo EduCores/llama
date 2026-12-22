@@ -74,7 +74,7 @@ function WebpayReturnContent() {
         <h1 className="text-2xl font-black mt-4">¡Pago aprobado por Webpay!</h1>
         <p className="text-zinc-500 mt-2">Tu transacción fue autorizada. Te enviamos el comprobante por email.</p>
         {detail && (
-          <pre className="text-xs text-left bg-zinc-50 border rounded p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>
+          <pre className="text-xs text-left bg-white dark:bg-[#0C1A2E] border rounded-lg p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>
         )}
         <div className="flex gap-3 justify-center mt-6">
           <Link href="/checkout/success?gateway=webpay"><Button variant="brand">Ver comprobante</Button></Link>
@@ -90,7 +90,7 @@ function WebpayReturnContent() {
         <XCircle className="h-16 w-16 text-amber-500 mx-auto" />
         <h1 className="text-2xl font-black mt-4">Pago cancelado</h1>
         <p className="text-zinc-500 mt-2">Cancelaste la transacción en Webpay o expiró el tiempo. Puedes reintentar.</p>
-        {detail && <pre className="text-xs text-left bg-zinc-50 border rounded p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>}
+        {detail && <pre className="text-xs text-left bg-white dark:bg-[#0C1A2E] border rounded-lg p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>}
         <div className="flex gap-3 justify-center mt-6">
           <Link href="/checkout"><Button variant="brand">Volver al checkout</Button></Link>
           <Link href="/"><Button variant="outline">Ir a la tienda</Button></Link>
@@ -104,7 +104,7 @@ function WebpayReturnContent() {
       <XCircle className="h-16 w-16 text-red-500 mx-auto" />
       <h1 className="text-2xl font-black mt-4">Pago rechazado</h1>
       <p className="text-zinc-500 mt-2">Transbank rechazó la transacción. Verifica tu tarjeta o intenta con otro medio.</p>
-      {detail && <pre className="text-xs text-left bg-zinc-50 border rounded p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>}
+      {detail && <pre className="text-xs text-left bg-white dark:bg-[#0C1A2E] border rounded-lg p-3 mt-4 overflow-auto">{JSON.stringify(detail, null, 2)}</pre>}
       <div className="flex gap-3 justify-center mt-6">
         <Link href="/checkout"><Button variant="brand">Reintentar</Button></Link>
         <Link href="/"><Button variant="outline">Volver</Button></Link>

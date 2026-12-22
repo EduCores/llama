@@ -230,7 +230,7 @@ function CategoryDropdown({
                 <Grid3X3 className="h-3.5 w-3.5" aria-hidden /> Categorías
               </span>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {superCategories.length} líneas
+                {superCategories.length} categorías
               </span>
             </div>
 

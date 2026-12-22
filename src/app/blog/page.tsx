@@ -25,7 +25,7 @@ export default function BlogPage() {
               <h2 className="font-bold leading-tight mt-1 line-clamp-2">{p.title}</h2>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2 line-clamp-2">{p.excerpt}</p>
               <div className="flex gap-1.5 mt-3 flex-wrap">
-                {p.tags.map((t) => <span key={t} className="text-[11px] bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full">{t}</span>)}
+                {p.tags.map((t) => <span key={t} className="text-[11px] bg-slate-100 dark:bg-[#10213A] px-2 py-0.5 rounded-full">{t}</span>)}
               </div>
             </div>
           </Link>

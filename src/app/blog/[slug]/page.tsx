@@ -28,7 +28,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       <p className="text-zinc-600 dark:text-zinc-400 mt-2">{post.excerpt}</p>
       <Image src={post.image} alt={post.title} width={800} height={400} className="mt-6 w-full rounded-lg border bg-zinc-50 object-cover max-h-[400px]" />
       <div className="flex gap-1.5 mt-4 flex-wrap">
-        {post.tags.map((t) => <span key={t} className="text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-full">{t}</span>)}
+        {post.tags.map((t) => <span key={t} className="text-xs bg-slate-100 dark:bg-[#10213A] px-2 py-1 rounded-full">{t}</span>)}
       </div>
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-6 text-xs text-amber-800">Contenido <strong>demo / mockup</strong> — no es asesoría técnica real. Productos mostrados son de catálogo de ejemplo.</div>
       <article className="prose dark:prose-invert prose-sm max-w-none mt-6 whitespace-pre-wrap leading-relaxed">{post.content}</article>

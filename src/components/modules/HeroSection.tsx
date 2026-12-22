@@ -20,7 +20,7 @@ export function HeroSection() {
   return (
     <section className="container mt-3 md:mt-4 grid grid-cols-1 lg:grid-cols-4 gap-3 md:gap-4">
       {/* Carousel */}
-      <div className="lg:col-span-3 relative rounded-lg overflow-hidden bg-[#0B192E] group h-[280px] md:h-[340px] shadow-md">
+      <div className="lg:col-span-3 relative rounded-lg overflow-hidden bg-[#0B192E] group h-[280px] md:h-full md:min-h-[340px] shadow-md">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}

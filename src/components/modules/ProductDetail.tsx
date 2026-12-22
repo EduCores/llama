@@ -52,7 +52,7 @@ export function ProductDetail({ product }: { product: Product }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 md:p-6">
         {/* Gallery */}
         <div className="space-y-3 min-w-0">
-          <div className="aspect-square bg-zinc-50 dark:bg-zinc-800 rounded-lg overflow-hidden border">
+          <div className="aspect-square bg-zinc-50 dark:bg-[#10213A] rounded-lg overflow-hidden border">
             <Image src={product.images[selectedImage]} alt={product.name} width={600} height={600} priority className="h-full w-full object-contain p-4" />
           </div>
            <div className="flex gap-2 overflow-x-auto">
@@ -73,7 +73,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded">
               <ShieldCheck className="h-3 w-3" /> Certificación SEC
             </span>
-            <span className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-200 px-2 py-1 rounded">Garantía {product.warranty}</span>
+            <span className="flex items-center gap-1 bg-slate-100 dark:bg-[#10213A] dark:text-slate-200 px-2 py-1 rounded">Garantía {product.warranty}</span>
           </div>
         </div>
 
@@ -133,12 +133,12 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className="text-sm font-medium dark:text-zinc-200">Cantidad:</span>
-              <div className="flex items-center border rounded-full dark:border-zinc-700 dark:bg-zinc-800">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-8 w-8 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 dark:text-zinc-200 rounded-full">
+              <div className="flex items-center border rounded-full dark:border-blue-800/70 dark:bg-[#10213A]">
+                <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-8 w-8 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#162D4D] dark:text-slate-200 rounded-full">
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="w-10 text-center font-bold dark:text-white">{qty}</span>
-                <button onClick={() => setQty(qty + 1)} className="h-8 w-8 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 dark:text-zinc-200 rounded-full">
+                <button onClick={() => setQty(qty + 1)} className="h-8 w-8 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#162D4D] dark:text-slate-200 rounded-full">
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
@@ -180,13 +180,13 @@ export function ProductDetail({ product }: { product: Product }) {
                   <Share2 className="h-4 w-4" />
                 </Button>
                 {showShare ? (
-                  <div className="absolute right-0 top-11 z-20 flex items-center gap-1 rounded-lg border bg-white p-2 shadow-lg dark:border-zinc-700 dark:bg-[#0C1A2E]">
+                  <div className="absolute right-0 top-11 z-20 flex items-center gap-1 rounded-lg border bg-white p-2 shadow-lg dark:border-blue-900/60 dark:bg-[#0C1A2E]">
                     <a
                       href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Compartir en Facebook"
-                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-[#162D4D]"
                     >
                       <Facebook className="h-4 w-4" />
                     </a>
@@ -194,7 +194,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       type="button"
                       aria-label="Compartir en Instagram"
                       title="Copiar enlace para Instagram"
-                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-[#162D4D]"
                       onClick={() => {
                         const url = window.location.href;
                         if (navigator.clipboard) {
@@ -215,7 +215,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Compartir por WhatsApp"
-                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-[#162D4D]"
                     >
                       <MessageCircle className="h-4 w-4" />
                     </a>
@@ -223,7 +223,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       type="button"
                       aria-label="Copiar enlace"
                       title="Copiar enlace"
-                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-[#162D4D]"
                       onClick={() => {
                         const url = window.location.href;
                         if (navigator.clipboard) {
@@ -246,7 +246,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="text-center text-sm font-bold text-[#163A6B] dark:text-[#F5C542]">Subtotal ({qty}): {formatCLP(total)}</div>
           </div>
 
-          <div className="border rounded-xl p-4 md:p-5 space-y-4 bg-zinc-50 dark:bg-zinc-800/50">
+          <div className="border rounded-lg p-4 md:p-5 space-y-4 bg-white dark:bg-[#0C1A2E]">
             <div className="flex items-center gap-2.5 text-[15px] font-bold">
               <Truck className="h-5 w-5 text-emerald-600 shrink-0" />
               Calcula tu envío
@@ -260,8 +260,8 @@ export function ProductDetail({ product }: { product: Product }) {
               }}
               onComunaChange={setComuna}
             />
-            <div className="border-t border-zinc-200 dark:border-zinc-700 pt-4 space-y-2">
-              <span className="inline-block text-sm font-bold px-3.5 py-2 bg-white dark:bg-zinc-800 border rounded-lg shadow-sm">
+            <div className="border-t border-slate-200 dark:border-blue-900/60 pt-4 space-y-2">
+              <span className="inline-block text-sm font-bold px-3.5 py-2 bg-slate-50 dark:bg-[#10213A] border border-slate-200 dark:border-blue-800/70 rounded-lg shadow-sm">
                 {formatCLP(shippingInfo.cost)} • {shippingInfo.estimatedDays}
               </span>
               <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">✓ Envío gratis RM sobre {formatCLP(49990)}</div>

@@ -75,7 +75,7 @@ export default function BuilderPage() {
             <h2 className="font-bold text-sm">Código generado</h2>
             <Button size="sm" variant="outline" onClick={copy} className="gap-1.5">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copiado" : "Copiar"}</Button>
           </div>
-          <pre className="bg-zinc-950 text-zinc-100 p-4 rounded-lg text-xs overflow-auto max-h-[320px]">{generatedCode}</pre>
+          <pre className="bg-[#0B172A] dark:bg-[#0C1A2E] border text-slate-100 p-4 rounded-lg text-xs overflow-auto max-h-[320px]">{generatedCode}</pre>
           <div className="flex gap-2">
             <Button onClick={() => alert("Demo: en prod haría start(cotizacionWorkflow, [carritoMock])")} className="gap-1.5"><Play className="h-4 w-4" /> Simular start()</Button>
             <a href="/cotizacion" className="inline-flex"><Button variant="outline">Ir a Cotizador mock</Button></a>

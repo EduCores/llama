@@ -82,7 +82,7 @@ export function PriceComparator({ product }: { product: Product }) {
   return (
     <section
       id="comparador"
-      className="border-t border-zinc-200 dark:border-zinc-800 px-4 md:px-6 py-6 space-y-5"
+      className="border-t border-slate-200 dark:border-blue-900/60 px-4 md:px-6 py-6 space-y-5"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
@@ -115,7 +115,7 @@ export function PriceComparator({ product }: { product: Product }) {
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           aria-label={expanded ? "Ocultar comparador" : "Mostrar comparador"}
-          className="p-2 -m-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"
+          className="p-2 -m-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#162D4D] text-zinc-500"
         >
           {expanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
         </button>
@@ -137,7 +137,7 @@ export function PriceComparator({ product }: { product: Product }) {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 rounded-xl border bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 px-4 py-3">
+            <div className="flex items-center gap-2.5 rounded-lg border bg-white dark:bg-[#0C1A2E] border-slate-200 dark:border-blue-900/60 px-4 py-3">
               <Store className="h-5 w-5 text-zinc-500 shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs uppercase tracking-wide text-zinc-500 font-bold">Promedio mercado</div>
@@ -178,7 +178,7 @@ export function PriceComparator({ product }: { product: Product }) {
 
 
           {/* Lista: Llama Import siempre arriba (con banda) + competencia ordenada */}
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#0C1A2E]">
+          <ul className="divide-y divide-slate-100 dark:divide-blue-900/60 rounded-lg border border-slate-200 dark:border-blue-900/60 overflow-hidden bg-white dark:bg-[#0C1A2E]">
             {offers.map((offer) => (
               <li
                 key={offer.storeId}
@@ -217,7 +217,7 @@ export function PriceComparator({ product }: { product: Product }) {
                     </div>
                     <div className="text-xs text-zinc-500 truncate">{offer.deliveryTime}</div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-semibold">
+                      <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#10213A] text-slate-600 dark:text-slate-300 font-semibold">
                         {KIND_LABEL[offer.kind] ?? offer.kind}
                       </span>
                       {offer.isStarshop ? (
@@ -233,7 +233,7 @@ export function PriceComparator({ product }: { product: Product }) {
                   </div>
                 </div>
                 {/* Precio / total / CTA */}
-                <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-5 sm:flex-1 sm:shrink-0 border-t border-zinc-100 dark:border-zinc-800 sm:border-0 pt-3 sm:pt-0">
+                <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-5 sm:flex-1 sm:shrink-0 border-t border-slate-100 dark:border-blue-900/60 sm:border-0 pt-3 sm:pt-0">
                   <div className="text-right shrink-0">
                     <div className="text-[15px] font-black">
                       {offer.isStarshop && offer.originalPrice ? (
@@ -278,7 +278,7 @@ export function PriceComparator({ product }: { product: Product }) {
                       href={offer.storeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold h-9 px-4 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 shrink-0"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold h-9 px-4 rounded-lg border border-slate-300 dark:border-blue-800/70 hover:bg-slate-100 dark:hover:bg-[#162D4D] text-slate-700 dark:text-slate-200 shrink-0"
                     >
                       <ExternalLink className="h-3.5 w-3.5" /> Ver oferta
                     </a>

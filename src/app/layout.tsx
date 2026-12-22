@@ -90,13 +90,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               aria-hidden
               className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(245,197,66,0.12),transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(245,197,66,0.08),transparent_50%)]"
             />
-            {/* Marca de agua del logo oficial */}
-            <img
-              src="/logo1.png"
-              alt=""
-              aria-hidden
-              className="pointer-events-none select-none absolute right-5 bottom-12 z-0 w-[160px] md:w-[220px] rounded-none object-contain opacity-[0.07] dark:opacity-[0.12]"
-            />
             <div className="relative z-10 container py-12 px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
               {/* Marca */}
               <div>

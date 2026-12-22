@@ -305,7 +305,7 @@ export function ProductOptionCards({
   if (!options.length) return null;
 
   const badgeStyles: Record<string, string> = {
-    Económica: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
+    Económica: "bg-slate-100 text-slate-700 dark:bg-[#10213A] dark:text-slate-200",
     Recomendada: "bg-[#F5C542] text-[#0B172A]",
     Profesional: "bg-[#1E4E8C] text-white dark:bg-[#2563EB]",
   };

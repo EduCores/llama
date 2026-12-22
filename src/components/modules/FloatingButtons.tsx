@@ -898,7 +898,7 @@ export function FloatingButtons() {
           transition={{ delay: 0.6, type: "spring", stiffness: 260, damping: 18 }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className="relative h-[67px] w-[67px] md:h-16 md:w-16 rounded-full rounded-full-keep bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:bg-[#128C7E] transition-colors"
+          className="relative mr-[30px] h-[67px] w-[67px] md:h-16 md:w-16 rounded-full rounded-full-keep bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:bg-[#128C7E] transition-colors"
           aria-label="Contactar por WhatsApp"
         >
           <span
