@@ -3,8 +3,14 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Product } from "@/types";
 import { ProductCard } from "./ProductCard";
+import { MarketplaceProductCard } from "./MarketplaceProductCard";
+import { useLayoutMode } from "@/store/layout-mode";
+import { useIsMounted } from "@/hooks/use-is-mounted";
 
 export function SuggestedProducts({ products: suggested }: { products: Product[] }) {
+  const mounted = useIsMounted();
+  const mode = useLayoutMode((s) => s.mode);
+  const isMarketplace = (mounted ? mode : "marketplace") === "marketplace";
   const [start, setStart] = useState(0);
   const [paused, setPaused] = useState(false);
   const len = suggested.length;
@@ -50,9 +56,13 @@ export function SuggestedProducts({ products: suggested }: { products: Product[]
             transition={{ type: "tween", ease: "easeOut", duration: 0.45 }}
             className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
           >
-            {visible.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {visible.map((p) =>
+              isMarketplace ? (
+                <MarketplaceProductCard key={p.id} product={p} />
+              ) : (
+                <ProductCard key={p.id} product={p} />
+              )
+            )}
           </motion.div>
         </div>
       </div>

@@ -882,13 +882,13 @@ export function FloatingButtons() {
           >
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1 bottom-1 top-4 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(11,23,42,0.55)_0%,rgba(11,23,42,0.28)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,0.85)_0%,rgba(11,23,42,0.55)_50%,transparent_76%)] blur-xl scale-110"
+              className="pointer-events-none absolute inset-x-1 bottom-1 top-4 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(11,23,42,0.27)_0%,rgba(11,23,42,0.14)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,0.42)_0%,rgba(11,23,42,0.27)_50%,transparent_76%)] blur-xl scale-110"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/agente1.png"
               alt="Agente IA Llama Import"
-              className="relative z-10 h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_12px_26px_rgba(11,23,42,0.52))_drop-shadow(0_4px_10px_rgba(11,23,42,0.32))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_18px_rgba(255,255,255,0.24))_drop-shadow(0_14px_28px_rgba(0,0,0,0.82))]"
+              className="relative z-10 h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_10px_22px_rgba(11,23,42,0.26))_drop-shadow(0_4px_10px_rgba(11,23,42,0.16))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_18px_rgba(255,255,255,0.12))_drop-shadow(0_12px_24px_rgba(0,0,0,0.41))]"
             />
           </motion.button>
         </div>

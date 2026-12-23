@@ -14,6 +14,7 @@ import { toast } from "@/store/toast";
 import { motion, useAnimation } from "framer-motion";
 import { PriceComparator } from "@/components/modules/PriceComparator";
 import { useIsMounted } from "@/hooks/use-is-mounted";
+import { useLayoutMode } from "@/store/layout-mode";
 
 export function ProductDetail({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
@@ -23,6 +24,8 @@ export function ProductDetail({ product }: { product: Product }) {
   const [comuna, setComuna] = useState("");
   const { addItem, setOpen } = useCart();
   const mounted = useIsMounted();
+  const layoutMode = useLayoutMode((s) => s.mode);
+  const isMarketplace = (mounted ? layoutMode : "marketplace") === "marketplace";
   const { has, toggle } = useFavorites();
   // El estado persistido solo es seguro leerlo tras el montaje (evita mismatch de hidratación)
   const isSaved = mounted && has(product.id);
@@ -48,7 +51,11 @@ export function ProductDetail({ product }: { product: Product }) {
   };
 
   return (
-    <div className="container mt-4 bg-white dark:bg-[#0C1A2E] rounded-lg border overflow-hidden">
+    <div
+      className={`container mt-4 bg-white dark:bg-[#0C1A2E] border overflow-hidden ${
+        isMarketplace ? "rounded-2xl" : "rounded-lg"
+      }`}
+    >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 md:p-6">
         {/* Gallery */}
         <div className="space-y-3 min-w-0">
@@ -148,8 +155,12 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="flex flex-wrap gap-2">
               <Button
                 size="lg"
-                variant="brand"
-                className="flex-1 min-w-[200px] gap-2"
+                variant={isMarketplace ? undefined : "brand"}
+                className={
+                  isMarketplace
+                    ? "flex-1 min-w-[200px] gap-2 rounded-full rounded-full-keep bg-[#E62E04] hover:bg-[#C92603] dark:bg-[#E62E04] dark:hover:bg-[#FF4747] text-white border-0 font-black"
+                    : "flex-1 min-w-[200px] gap-2"
+                }
                 onClick={(e) => {
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                   window.dispatchEvent(new CustomEvent("star-fly", { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
@@ -164,7 +175,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 variant="outline"
                 aria-pressed={isSaved}
                 onClick={handleSave}
-                className={`gap-2 ${isSaved ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B] text-[#1E4E8C] dark:text-[#F5C542]" : ""}`}
+                className={`gap-2 ${isMarketplace ? "rounded-full rounded-full-keep " : ""}${isSaved ? "border-[#1E4E8C] bg-[#EBF2FA] dark:border-[#F5C542] dark:bg-[#13294B] text-[#1E4E8C] dark:text-[#F5C542]" : ""}`}
               >
                 <motion.span animate={heartControls} className="inline-flex">
                   <Heart

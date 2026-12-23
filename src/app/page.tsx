@@ -5,13 +5,14 @@ import { B2BBanner } from "@/components/modules/B2BBanner";
 import { ProductSections } from "@/components/modules/ProductSections";
 import { ProductGrid } from "@/components/modules/ProductGrid";
 import { TrustBand } from "@/components/modules/TrustBand";
+import { HomeSwitcher } from "@/components/modules/HomeSwitcher";
 
 // ISR: la home se regenera como máximo cada hora (futuro CMS/API de precios
 // dinámicos sin perder el prerender estático que necesita el SEO).
 export const revalidate = 3600;
 
 export default function Home() {
-  return (
+  const classicHome = (
     <div className="pb-10 max-w-full overflow-hidden">
       <HeroSection />
       <FlashSale />
@@ -26,4 +27,6 @@ export default function Home() {
       <TrustBand />
     </div>
   );
+
+  return <HomeSwitcher classicHome={classicHome} />;
 }

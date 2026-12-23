@@ -176,3 +176,81 @@
 .rounded-full-keep {
   border-radius: 9999px;
 }
+
+/* ---------- Marketplace Theme Layer (light mode, Classic 100% untouched) ---------- */
+html[data-layout="marketplace"]:not(.dark) {
+  --background: 0 0% 96%;
+  --primary: 11 97% 46%;
+  --ring: 11 97% 46%;
+}
+
+html[data-layout="marketplace"]:not(.dark) body {
+  background-color: #F5F5F5 !important;
+}
+
+html[data-layout="marketplace"]:not(.dark) .from-\[\#163A6B\] {
+  --tw-gradient-from: #E62E04 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(230 46 4 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html[data-layout="marketplace"]:not(.dark) .via-\[\#1E4E8C\] {
+  --tw-gradient-to: rgb(238 59 23 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #EE3B17 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html[data-layout="marketplace"]:not(.dark) .to-\[\#1f5098\],
+html[data-layout="marketplace"]:not(.dark) .to-\[\#1E4E8C\] {
+  --tw-gradient-to: #FF6A3D var(--tw-gradient-to-position);
+}
+
+html[data-layout="marketplace"]:not(.dark) .bg-\[\#163A6B\] {
+  background-color: #191919;
+}
+
+html[data-layout="marketplace"]:not(.dark) [data-testid="payment-logo-chip"] {
+  background-color: #262626;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-layout="marketplace"]:not(.dark) .bg-\[\#1E4E8C\],
+html[data-layout="marketplace"]:not(.dark) .bg-\[\#225197\] {
+  background-color: #E62E04;
+}
+
+html[data-layout="marketplace"]:not(.dark) .hover\:bg-\[\#163A6B\]:hover {
+  background-color: #C92603;
+}
+
+html[data-layout="marketplace"]:not(.dark) .bg-\[\#EBF2FA\],
+html[data-layout="marketplace"]:not(.dark) .hover\:bg-\[\#EBF2FA\]:hover {
+  background-color: #FFF5F0;
+}
+
+html[data-layout="marketplace"]:not(.dark) .bg-\[\#F4F7FB\] {
+  background-color: #F5F5F5;
+}
+
+html[data-layout="marketplace"]:not(.dark) .text-\[\#163A6B\] {
+  color: #191919;
+}
+
+html[data-layout="marketplace"]:not(.dark) .text-\[\#1E4E8C\],
+html[data-layout="marketplace"]:not(.dark) .hover\:text-\[\#1E4E8C\]:hover {
+  color: #E62E04;
+}
+
+html[data-layout="marketplace"]:not(.dark) .border-\[\#1E4E8C\],
+html[data-layout="marketplace"]:not(.dark) .border-\[\#163A6B\],
+html[data-layout="marketplace"]:not(.dark) .hover\:border-\[\#1E4E8C\]:hover {
+  border-color: #E62E04;
+}
+
+html[data-layout="marketplace"]:not(.dark) .accent-\[\#1E4E8C\] {
+  accent-color: #E62E04;
+}
+
+/* Keep floating LayoutSwitcher buttons untouched by Marketplace CSS overrides */
+html[data-layout="marketplace"]:not(.dark) [data-layout-switcher="true"] .bg-\[\#163A6B\] {
+  background-color: #163A6B;
+}

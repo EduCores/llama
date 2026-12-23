@@ -2,6 +2,9 @@
 import { useMemo, useState } from "react";
 import { SuperCategory, Product } from "@/types";
 import { ProductCard } from "./ProductCard";
+import { MarketplaceProductCard } from "./MarketplaceProductCard";
+import { useLayoutMode } from "@/store/layout-mode";
+import { useIsMounted } from "@/hooks/use-is-mounted";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X, RotateCcw, PackageSearch, Lightbulb, Wrench, Gauge, FlaskConical, Zap, BatteryCharging, ShieldCheck, Cpu, type LucideIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,6 +23,9 @@ const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
 };
 
 export function CategoryView({ category, products }: { category: SuperCategory; products: Product[] }) {
+  const mounted = useIsMounted();
+  const mode = useLayoutMode((s) => s.mode);
+  const isMarketplace = (mounted ? mode : "marketplace") === "marketplace";
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
   const [onlySec, setOnlySec] = useState(false);
@@ -148,9 +154,13 @@ export function CategoryView({ category, products }: { category: SuperCategory; 
             <>
               <p className="text-sm text-zinc-500 mb-3 hidden lg:block">{filtered.length} productos encontrados</p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-                {filtered.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
+                {filtered.map((p) =>
+                  isMarketplace ? (
+                    <MarketplaceProductCard key={p.id} product={p} />
+                  ) : (
+                    <ProductCard key={p.id} product={p} />
+                  )
+                )}
               </div>
             </>
           )}

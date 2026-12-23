@@ -3,6 +3,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Product, SuperCategory } from "@/types";
 import { ProductCard } from "./ProductCard";
+import { MarketplaceProductCard } from "./MarketplaceProductCard";
+import { useLayoutMode } from "@/store/layout-mode";
+import { useIsMounted } from "@/hooks/use-is-mounted";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X, SearchX, Search, Flame } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,6 +25,9 @@ export function SearchResultsView({
   categories: SuperCategory[];
   mode?: "search" | "offers";
 }) {
+  const mounted = useIsMounted();
+  const layoutMode = useLayoutMode((s) => s.mode);
+  const isMarketplace = (mounted ? layoutMode : "marketplace") === "marketplace";
   const isOffers = mode === "offers";
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
@@ -207,9 +213,13 @@ export function SearchResultsView({
             <>
               <p className="text-sm text-zinc-500 mb-3 hidden lg:block">{filtered.length} productos encontrados</p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-                {filtered.map((p) => (
-                  <ProductCard key={p.id} product={p} showOriginalPrice={isOffers} />
-                ))}
+                {filtered.map((p) =>
+                  isMarketplace ? (
+                    <MarketplaceProductCard key={p.id} product={p} />
+                  ) : (
+                    <ProductCard key={p.id} product={p} showOriginalPrice={isOffers} />
+                  )
+                )}
               </div>
             </>
           )}

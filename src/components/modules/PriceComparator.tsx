@@ -18,6 +18,8 @@ import {
   Clock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLayoutMode } from "@/store/layout-mode";
+import { useIsMounted } from "@/hooks/use-is-mounted";
 
 /** Etiqueta del tipo de tienda: comparar un mayorista con un retail sin decirlo
  *  engaña (mismo producto, segmentos y márgenes distintos). */
@@ -39,6 +41,9 @@ const KIND_LABEL: Record<string, string> = {
  *   el cliente realmente paga.
  */
 export function PriceComparator({ product }: { product: Product }) {
+  const mounted = useIsMounted();
+  const mode = useLayoutMode((s) => s.mode);
+  const isMarketplace = (mounted ? mode : "marketplace") === "marketplace";
   const [expanded, setExpanded] = useState(true);
   const [cheapestFirst, setCheapestFirst] = useState(true);
   const [live, setLive] = useState<PriceComparison | null>(null);
@@ -186,7 +191,9 @@ export function PriceComparator({ product }: { product: Product }) {
                   "flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 py-3.5",
                   // BANDA de Llama Import: fondo azul hielo + filo azul/dorado (claro y oscuro).
                   offer.isStarshop &&
-                    "bg-[#EBF2FA] dark:bg-[#13294B] border-l-4 border-l-[#1E4E8C] dark:border-l-[#F5C542]",
+                    (isMarketplace
+                      ? "bg-[#FFF5F0] dark:bg-[#13294B] border-l-4 border-l-[#E62E04] dark:border-l-[#F5C542]"
+                      : "bg-[#EBF2FA] dark:bg-[#13294B] border-l-4 border-l-[#1E4E8C] dark:border-l-[#F5C542]"),
                   !offer.isStarshop && offer.isLowest && "bg-emerald-50/70 dark:bg-emerald-950/30"
                 )}
               >
@@ -269,7 +276,11 @@ export function PriceComparator({ product }: { product: Product }) {
                   {offer.isStarshop ? (
                     <a
                       href="#buy-box"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold h-9 px-4 rounded-lg bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] border border-[#D9A314] shrink-0"
+                      className={
+                        isMarketplace
+                          ? "inline-flex items-center gap-1.5 text-xs font-bold h-9 px-4 rounded-full rounded-full-keep bg-[#E62E04] hover:bg-[#C92603] text-white border-0 shrink-0"
+                          : "inline-flex items-center gap-1.5 text-xs font-bold h-9 px-4 rounded-lg bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] border border-[#D9A314] shrink-0"
+                      }
                     >
                       <ShoppingCart className="h-3.5 w-3.5" /> Comprar
                     </a>
