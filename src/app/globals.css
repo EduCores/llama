@@ -145,10 +145,34 @@
   margin-top: 1rem !important;
 }
 
-/* Móviles (por debajo del breakpoint `sm` de Tailwind): gap-3 más compacto. */
+/* Móviles (por debajo del breakpoint `sm` de Tailwind): máximo espacio útil. */
 @media (max-width: 639.98px) {
   .gap-3 {
     gap: 0.45rem !important;
+  }
+
+  /* Layout general: contenedores principales con padding lateral 0.2rem */
+  .container,
+  main > .px-3,
+  main > .px-4,
+  main > .px-5,
+  main > .px-6,
+  header > .px-3,
+  header > .px-4,
+  footer > .px-3,
+  footer > .px-4 {
+    padding-left: 0.2rem !important;
+    padding-right: 0.2rem !important;
+  }
+
+  /* Contenedores interiores: tarjetas, secciones, formularios y cajas */
+  main :is(div, section, article, aside, form).p-3,
+  main :is(div, section, article, aside, form).p-4,
+  main :is(div, section, article, aside, form).p-5,
+  main :is(div, section, article, aside, form).p-6,
+  main :is(div, section, article, aside, form).p-7,
+  main :is(div, section, article, aside, form).p-8 {
+    padding: 0.2rem !important;
   }
 }
 
