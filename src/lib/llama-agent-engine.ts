@@ -193,6 +193,43 @@ function mergeSeen(prev: string[] | undefined, optionIds: string[]): string[] {
   return Array.from(set);
 }
 
+function getCrossSellHint(productName: string): string | null {
+  const n = norm(productName);
+  if (/(neon\s*flex|cinta\s*led).*12v/.test(n) || /12v.*(neon\s*flex|cinta\s*led)/.test(n)) {
+    const psu = products.find((p) => /mean well/i.test(p.brand) && /360w/i.test(p.name) && p.stock > 0);
+    if (psu) {
+      return `Sugerencia técnica: considera la **${psu.name}** (${fmtCLP(psu.price)}) aplicando un 20% de margen de seguridad.`;
+    }
+  }
+  if (/disyuntor/.test(n) && !/tablero/.test(n)) {
+    const tablero = products.find((p) => /tablero el[eé]ctrico/i.test(p.name) && p.stock > 0);
+    const pelacable = products.find((p) => /pelacables autom/i.test(p.name) && p.stock > 0);
+    if (tablero && pelacable) {
+      return `Complementos útiles: **${tablero.name}** (${fmtCLP(tablero.price)}) o **${pelacable.name}** (${fmtCLP(pelacable.price)}).`;
+    }
+  }
+  if (/18650/.test(n) && !/cargador/.test(n)) {
+    const charger = products.find((p) => /xtar vc4/i.test(p.name) && p.stock > 0);
+    if (charger) {
+      return `Complemento recomendado: **${charger.name}** (${fmtCLP(charger.price)}).`;
+    }
+  }
+  return null;
+}
+
+function getFreeShippingUpsellHint(subtotal: number, deliveryMode: DeliveryMode): string | null {
+  if (deliveryMode !== "despacho_rm") return null;
+  if (subtotal < 35000 || subtotal >= FREE_SHIPPING_RM_THRESHOLD) return null;
+  const gap = FREE_SHIPPING_RM_THRESHOLD - subtotal;
+  const candidate = [...products]
+    .filter((p) => p.stock > 0 && p.price >= gap && p.price <= 20000)
+    .sort((a, b) => a.price - b.price)[0];
+  if (!candidate) {
+    return `Te faltan **${fmtCLP(gap)}** para envío gratis en RM.`;
+  }
+  return `Te faltan **${fmtCLP(gap)}** para envío gratis en RM: podrías sumar **${candidate.name}** (${fmtCLP(candidate.price)}).`;
+}
+
 function answerFaqIfMatched(msg: string, state: HarnessState): AgentTurnResponse | null {
   const n = norm(msg);
 
@@ -509,8 +546,9 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
 
       const ahorroTxt = quote.savings > 0 ? ` · Ahorro volumen: **${fmtCLP(quote.savings)}**` : "";
       const envioTxt = quote.shippingCost === 0 ? "Gratis" : fmtCLP(quote.shippingCost);
+      const upsellHint = getFreeShippingUpsellHint(quote.subtotal, qtyDeliv.deliveryMode);
       return {
-        text: `**4 de 5** · ${qtyDeliv.quantity}x ${selectedOpt.name}. Envío: ${envioTxt}${ahorroTxt}.\nTotal: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).\n\nToca el día y bloque que te acomoda:`,
+        text: `**4 de 5** · ${qtyDeliv.quantity}x ${selectedOpt.name}. Envío: ${envioTxt}${ahorroTxt}.\nTotal: **${fmtCLP(quote.grandTotal)}** (${fmtCLP(quote.neto)} + IVA ${fmtCLP(quote.iva)}).${upsellHint ? `\n${upsellHint}` : ""}\n\nToca el día y bloque que te acomoda:`,
         paso: state.paso,
         options: [],
         directive: "ELEGIR_HORARIO",
@@ -628,8 +666,9 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
         paso: { flow, step: 3 },
       };
       state = toolGuardarDatosCliente(state, { detalle: picked.name });
+      const crossSell = getCrossSellHint(picked.name);
       return {
-        text: `**3 de 5** · ¡Gran elección! **${picked.name}**. Ajusta la cantidad y elige cómo recibirlo:`,
+        text: `**3 de 5** · ¡Gran elección! **${picked.name}**.${crossSell ? `\n${crossSell}` : ""} Ajusta la cantidad y elige cómo recibirlo:`,
         paso: state.paso,
         options: [],
         directive: "CANTIDAD_ENTREGA",

@@ -68,12 +68,22 @@ PRECIOS Y FORMATO:
   OPCIONES: opción 1 | opción 2 | opción 3 (máximo 4 opciones cortas).
 
 DATOS OFICIALES LLAMA IMPORT:
-- Horario atención y despacho: lunes a jueves 10:00 a 18:00, viernes 10:00 a 16:00.
-- Envío gratis RM desde $49.990. Despacho 24h hábiles RM ($4.990 bajo el umbral). Regiones 2 a 4 días hábiles ($7.990).
+- Horario atención y despacho: lunes a jueves 10:00 a 18:00, viernes 10:00 a 16:00 (sábado y domingo cerrado).
+- Envío gratis RM desde $49.990. Despacho 24h hábiles RM ($4.990 bajo el umbral). Regiones (16 regiones de Chile) 2 a 4 días hábiles ($7.990).
 - Retiro sin costo: Santiago Centro (Metro República).
 - Correo: ventas@llamaimport.cl · Teléfono fijo: 22 345 6789 · WhatsApp: +56 9 3747 9835.
-- Certificación SEC en ítems seleccionados. Factura B2B disponible. Crédito 30 días sujeto a evaluación para empresas.
-- Nunca des datos bancarios en el chat.`;
+- Certificación SEC con sello QR verificable en ítems seleccionados. Garantía legal (Ley 19.496).
+- Medios de pago: WebPay, Mercado Pago, Transferencia y Factura B2B (crédito 30 días sujeto a evaluación para empresas; consulta descuentos por volumen en compras mayoristas).
+- Nunca des datos bancarios en el chat.
+
+ASESORÍA TÉCNICA, VENTA CRUZADA Y LÍMITES:
+- Cálculos eléctricos: si preguntan compatibilidad (ej. fuente switching para cinta LED o amperaje de disyuntor), explica el cálculo paso a paso aplicando margen de seguridad del 20% en fuentes de poder y recomienda solo modelos disponibles en herramientas.
+- Upselling envío gratis RM: si el total del cliente está entre $35.000 y $49.989 para despacho en RM, sugiere un complemento económico real del catálogo (ej. disyuntor, pelacables o pila 18650) para llegar a $49.990 y ahorrar el envío.
+- Venta cruzada técnica:
+  - Cinta Neón Flex 12V -> recuerda Fuente Switching 12V (ej. Mean Well 360W).
+  - Disyuntores Riel DIN -> sugiere Tablero Eléctrico Embutido o Pelacables Automático.
+  - Baterías 18650 -> sugiere Cargador Inteligente XTAR VC4.
+- Límites: si piden un producto que no está devuelto por las herramientas, indica amablemente que no lo trabajamos por ahora y ofrece la alternativa más cercana en stock. Nunca inventes enlaces URL que no vengan en los datos.`;
 }
 
 export function buildStateSnapshot(state: HarnessState): string {
