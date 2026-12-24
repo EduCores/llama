@@ -12,7 +12,7 @@ export type BlogPost = {
 export const blogPosts: BlogPost[] = [
   {
     slug: "como-elegir-panel-led-36w-oficina",
-    title: "Cómo elegir panel LED 36W para oficina (guía 2026)",
+    title: "Cómo elegir panel LED 36W para oficina (guía 2027)",
     excerpt: "Lúmenes, temperatura de color y certificación SEC explicados. Demo con productos mockup.",
     content: `
 ## Resumen
@@ -28,7 +28,7 @@ Verifica sello SEC en ficha. En Llama Import los productos demo marcados muestra
 Explora la categoría Iluminación LED en el home. Este post es solo para SEO demo.
     `.trim(),
     image: "/Panel LED 36W 600x600 4000K Marco Blanco.png",
-    date: "2026-03-10",
+    date: "2027-03-10",
     author: "Equipo Llama Import (demo)",
     tags: ["iluminacion", "led", "guia"],
   },
@@ -49,7 +49,7 @@ Artículo **mockup** — orientado a contratistas que buscan "crimpadora RJ45 Ch
 Ver herramientas en el catálogo demo. No es cotización real.
     `.trim(),
     image: "/Crimpadora Modular RJ45RJ11 Profesional.png",
-    date: "2026-04-02",
+    date: "2027-04-02",
     author: "Equipo Llama Import (demo)",
     tags: ["herramientas", "redes", "guia"],
   },
@@ -69,7 +69,7 @@ Contenido **demo** para captar búsquedas B2B "multímetro mayorista".
 Si compras por volumen, usa Cotizaciones B2B (funcional con carrito mockup). Este blog es solo demostración SEO.
     `.trim(),
     image: "/Panel LED 36W 600x600 4000K Marco Blanco.png",
-    date: "2026-04-18",
+    date: "2027-04-18",
     author: "Equipo Llama Import (demo)",
     tags: ["instrumentos", "b2b", "guia"],
   },

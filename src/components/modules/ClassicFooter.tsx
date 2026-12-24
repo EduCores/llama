@@ -80,7 +80,7 @@ export function ClassicFooter() {
             Más de 15 años abasteciendo a contratistas e industrias en todo Chile.
           </p>
           <p className="mt-3 text-white dark:text-slate-200 font-medium">
-            © 2026 Llama Import SpA. Todos los derechos reservados.
+            © 2027 Llama Import SpA. Todos los derechos reservados.
           </p>
           <h4 className="text-base font-bold mt-6 mb-3 flex items-center gap-2 text-white">
             <Clock className="h-6 w-6 shrink-0 text-[#F5C542]" />

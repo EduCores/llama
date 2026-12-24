@@ -184,7 +184,7 @@ export function MarketplaceFooter() {
         <div className="container space-y-3 text-center">
           <PaymentTrustBadges variant="dark" caption="Pagos seguros:" />
           <p className="text-[13px] text-slate-400">
-            © 2026 Llama Import SpA. Todos los derechos reservados.
+            © 2027 Llama Import SpA. Todos los derechos reservados.
           </p>
         </div>
       </div>
