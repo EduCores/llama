@@ -482,7 +482,28 @@ export function AgentPrompterSection() {
           <div className="w-full">
             <div id="home-agent-prompter" ref={searchBoxRef} className="prompter-animated-border">
               <div className="bg-white dark:bg-[#0B192E] rounded-[13.5px] overflow-hidden">
-                <div className="p-2.5 pl-4 flex items-center gap-2">
+                <div className="p-3.5 sm:p-2.5 sm:pl-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-2">
+                  <textarea
+                    rows={3}
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => input.trim() && setShowSuggestions(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        void sendPrompt();
+                      }
+                    }}
+                    placeholder={
+                      listening
+                        ? "Escuchando... habla ahora"
+                        : "Pide lo que necesitas: ej. 10 paneles LED 60x60, taladro 20V, cotización B2B..."
+                    }
+                    className="block sm:hidden w-full min-h-[68px] max-h-32 resize-none bg-transparent text-[15px] leading-snug text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                  />
                   <input
                     value={input}
                     onChange={(e) => {
@@ -496,44 +517,46 @@ export function AgentPrompterSection() {
                         ? "Escuchando... habla ahora"
                         : "Pide lo que necesitas: ej. 10 paneles LED 60x60, taladro 20V, cotización B2B..."
                     }
-                    className="flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                    className="hidden sm:block flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                   />
-                  {input && (
+                  <div className="flex items-center gap-2 w-full sm:w-auto pt-2 border-t border-slate-100 dark:border-blue-900/50 sm:border-0 sm:pt-0 sm:contents">
+                    {input && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInput("");
+                          setShowSuggestions(false);
+                        }}
+                        aria-label="Limpiar búsqueda"
+                        className="h-7 w-7 rounded-full rounded-full-keep flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-[#162D4D] cursor-pointer shrink-0"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => {
-                        setInput("");
-                        setShowSuggestions(false);
-                      }}
-                      aria-label="Limpiar búsqueda"
-                      className="h-7 w-7 rounded-full rounded-full-keep flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-[#162D4D] cursor-pointer shrink-0"
+                      onClick={toggleVoice}
+                      title={listening ? "Detener grabación" : "Grabar mensaje por voz"}
+                      aria-label={listening ? "Detener grabación de voz" : "Grabar mensaje por voz"}
+                      className={`h-11 w-11 sm:h-10 sm:w-10 shrink-0 rounded-full rounded-full-keep flex items-center justify-center transition-colors ${
+                        listening
+                          ? "bg-red-500 text-white animate-pulse"
+                          : "bg-[#EBF2FA] dark:bg-[#162D4D] text-[#163A6B] dark:text-slate-200 hover:bg-[#DCE7F5] dark:hover:bg-[#1E3A63]"
+                      }`}
                     >
-                      <X className="h-4 w-4" />
+                      {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={toggleVoice}
-                    title={listening ? "Detener grabación" : "Grabar mensaje por voz"}
-                    aria-label={listening ? "Detener grabación de voz" : "Grabar mensaje por voz"}
-                    className={`h-10 w-10 shrink-0 rounded-full rounded-full-keep flex items-center justify-center transition-colors ${
-                      listening
-                        ? "bg-red-500 text-white animate-pulse"
-                        : "bg-[#EBF2FA] dark:bg-[#162D4D] text-[#163A6B] dark:text-slate-200 hover:bg-[#DCE7F5] dark:hover:bg-[#1E3A63]"
-                    }`}
-                  >
-                    {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={typing}
-                    onClick={() => void sendPrompt()}
-                    aria-label="Buscar con el agente"
-                    className="h-10 px-5 rounded-full rounded-full-keep bg-[#191919] hover:bg-[#E62E04] dark:bg-[#E62E04] dark:hover:bg-[#FF4747] text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                  >
-                    <Pointer className="h-4 w-4" />
-                    <span className="hidden sm:inline text-[14px] font-bold">Buscar</span>
-                  </button>
+                    <button
+                      type="button"
+                      disabled={typing}
+                      onClick={() => void sendPrompt()}
+                      aria-label="Buscar con el agente"
+                      className="flex-1 sm:flex-none h-11 sm:h-10 px-5 rounded-full rounded-full-keep bg-[#191919] hover:bg-[#E62E04] dark:bg-[#E62E04] dark:hover:bg-[#FF4747] text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                    >
+                      <Pointer className="h-4 w-4" />
+                      <span className="text-[14px] font-bold">Buscar</span>
+                    </button>
+                  </div>
                 </div>
 
                 {showSuggestions && suggestions.length > 0 && (
