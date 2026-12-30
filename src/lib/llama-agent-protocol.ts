@@ -135,7 +135,7 @@ export function parseAgentResponse(raw: string): ParsedAgentText {
 
   // Extract inline interactive directive (must be a standalone line near the end)
   const dirMatch = text.match(
-    /^\s*(MISION_INICIO|ELEGIR_CATEGORIA|ELEGIR_OPCION|CANTIDAD_ENTREGA|VOLUMEN_B2B|ELEGIR_HORARIO|FORMULARIO_B2B|FORMULARIO)\s*$/im
+    /^\s*(MISION_INICIO|ELEGIR_CATEGORIA|ELEGIR_OPCION|CANTIDAD_ENTREGA|VOLUMEN_B2B|ELEGIR_HORARIO|FORMULARIO_B2B|FORMULARIO|CENTRO_AYUDA)\s*$/im
   );
   if (dirMatch) {
     directive = dirMatch[1].toUpperCase() as AgentDirective;
@@ -241,43 +241,47 @@ export function buildQuoteHtml(order: ConfirmedOrder): string {
 <title>Cotización ${e(order.folio)} — Llama Import</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;padding:24px;background:#eef3f9;font-family:Inter,system-ui,Arial,sans-serif;color:#0b172a}
-  .doc{max-width:820px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(11,23,42,.12)}
-  .hd{background:linear-gradient(135deg,#163a6b,#1e4e8c);color:#fff;padding:22px 36px;display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #f5c542}
+  body{margin:0;padding:24px;background:#F5F5F5;font-family:Inter,system-ui,Arial,sans-serif;color:#191919;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .doc{max-width:820px;margin:0 auto;background:#fff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 12px 32px rgba(25,25,25,.08)}
+  .hd{background:linear-gradient(135deg,#191919 0%,#262626 100%);color:#fff;padding:22px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:4px solid #E62E04}
   .brand{display:flex;align-items:center;gap:14px}
-  .brand img{height:58px;width:58px;border-radius:6px;object-fit:contain;background:#fff;padding:2px}
-  .brand .name{font-size:22px;font-weight:900;letter-spacing:-.3px;line-height:1.1}
-  .brand .name span{color:#f5c542}
-  .brand .sub{font-size:10px;letter-spacing:1.8px;color:#cbd5e1;margin-top:3px;font-weight:700}
+  .brand img{height:52px;width:52px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;border:1px solid rgba(255,255,255,.15)}
+  .brand .name{font-size:21px;font-weight:900;letter-spacing:-.3px;line-height:1.1}
+  .brand .name .red{color:#FF5A36}
+  .brand .name .cl{display:inline-block;background:#E62E04;color:#fff;font-size:9px;font-weight:900;letter-spacing:.5px;padding:2px 7px;border-radius:9999px;vertical-align:middle;margin-left:4px}
+  .brand .sub{font-size:10px;letter-spacing:1.6px;color:#94a3b8;margin-top:4px;font-weight:700}
   .meta{text-align:right}
-  .meta h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.5px}
-  .meta .folio{font-size:14px;font-weight:800;color:#f5c542;margin-top:4px}
-  .meta .date{font-size:11px;color:#dbeafe;margin-top:2px}
-  .body{padding:24px 36px}
+  .meta h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.4px}
+  .meta .folio{display:inline-block;background:#F5C542;color:#0B172A;font-size:12px;font-weight:900;padding:3px 10px;border-radius:9999px;margin-top:6px}
+  .meta .date{font-size:11px;color:#cbd5e1;margin-top:5px}
+  .body{padding:24px 32px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .box{border:1px solid #d7e2f0;border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.5}
-  .box h2{margin:0 0 6px;font-size:10px;letter-spacing:1.4px;color:#1e4e8c;font-weight:800}
-  .box p{margin:2px 0}
-  h3{font-size:11px;letter-spacing:1px;color:#163a6b;margin:20px 0 8px;border-left:4px solid #f5c542;padding-left:8px;font-weight:800}
+  .box{background:#FAFAFA;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:12px;line-height:1.5}
+  .box h2{margin:0 0 6px;font-size:10px;letter-spacing:1.4px;color:#E62E04;font-weight:900}
+  .box p{margin:2px 0;color:#334155}
+  .box p b{color:#191919}
+  h3{font-size:11px;letter-spacing:1px;color:#191919;margin:22px 0 8px;border-left:4px solid #E62E04;padding-left:10px;font-weight:900}
   table{width:100%;border-collapse:collapse;font-size:12px}
-  th{background:#163a6b;color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 8px;text-align:left}
-  td{padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+  th{background:#191919;color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;text-align:left}
+  thead th:first-child{border-radius:8px 0 0 0}
+  thead th:last-child{border-radius:0 8px 0 0}
+  td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
   .r{text-align:right;white-space:nowrap}
   .c{text-align:center;white-space:nowrap}
   .sm{font-size:10.5px;color:#64748b;margin-top:2px}
-  .tot{font-weight:800;color:#163a6b}
-  tr.rec td{background:#f0f6ff}
-  .badge-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:9999px;background:#163a6b;color:#fff;font-size:10px;font-weight:800;margin-right:6px;vertical-align:middle}
-  tr.rec .badge-num{background:#f5c542;color:#0b172a}
-  .tag{display:inline-block;margin-left:6px;background:#f5c542;color:#0b172a;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px}
-  .totals{margin-top:14px;margin-left:auto;width:300px;font-size:12.5px}
+  .tot{font-weight:800;color:#191919}
+  tr.rec td{background:#FFF5F0}
+  .badge-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:9999px;background:#FFEBE6;color:#E62E04;font-size:10px;font-weight:900;margin-right:6px;vertical-align:middle}
+  tr.rec .badge-num{background:#E62E04;color:#fff}
+  .tag{display:inline-block;margin-left:6px;background:#F5C542;color:#0B172A;font-size:9px;font-weight:900;padding:2px 7px;border-radius:9999px}
+  .totals{margin-top:16px;margin-left:auto;width:320px;background:#FAFAFA;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;font-size:12.5px}
   .totals div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #cbd5e1}
-  .totals .grand{font-size:16px;font-weight:900;color:#163a6b;border-bottom:0;border-top:2px solid #f5c542;padding-top:8px;margin-top:4px}
-  .note{background:#f4f7fb;border:1px solid #d7e2f0;border-radius:8px;padding:10px 14px;font-size:11.5px;margin-top:16px;line-height:1.5}
-  ul{margin:6px 0;padding-left:18px;font-size:11.5px;line-height:1.55;color:#334155}
-  .ft{background:#0b192e;color:#cbd5e1;font-size:10.5px;padding:12px 36px;display:flex;justify-content:space-between;border-top:2px solid #1e4e8c}
-  .ft b{color:#f5c542}
-  @media print{body{padding:0;background:#fff}.doc{box-shadow:none;border-radius:0}}
+  .totals .grand{font-size:17px;font-weight:900;color:#E62E04;border-bottom:0;border-top:2px solid #F5C542;padding-top:9px;margin-top:4px}
+  .note{background:linear-gradient(90deg,#FFF5F0,#FFFBEB);border:1px solid #FFE0D4;border-radius:12px;padding:12px 16px;font-size:11.5px;margin-top:16px;line-height:1.55;color:#191919}
+  ul{margin:6px 0;padding-left:18px;font-size:11.5px;line-height:1.6;color:#334155}
+  .ft{background:#191919;color:#cbd5e1;font-size:10.5px;padding:14px 32px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:3px solid #E62E04}
+  .ft b{color:#F5C542}
+  @media print{body{padding:0;background:#fff}.doc{box-shadow:none;border:0;border-radius:0}}
 </style>
 </head>
 <body>
@@ -286,8 +290,8 @@ export function buildQuoteHtml(order: ConfirmedOrder): string {
     <div class="brand">
       <img src="/logo1.png" alt="Llama Import" />
       <div>
-        <div class="name">LLAMA <span>IMPORT</span></div>
-        <div class="sub">LLAMA CHILE · IMPORTADORA MAYORISTA</div>
+        <div class="name"><span class="red">LLAMA</span> IMPORT <span class="cl">CL</span></div>
+        <div class="sub">IMPORTADORA DIRECTA · CHILE</div>
       </div>
     </div>
     <div class="meta">

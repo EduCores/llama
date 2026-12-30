@@ -11,6 +11,7 @@ export type AgentDirective =
   | "ELEGIR_HORARIO"
   | "FORMULARIO"
   | "FORMULARIO_B2B"
+  | "CENTRO_AYUDA"
   | null;
 
 export type DeliveryMode = "despacho_rm" | "envio_regiones" | "retiro_tienda";

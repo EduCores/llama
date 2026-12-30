@@ -623,6 +623,22 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
   const faq = answerFaqIfMatched(msg, state);
   if (faq) return faq;
 
+  // 4a. Help Center / Doubt interactive panel
+  if (
+    /(tengo una duda|centro de ayuda|preguntas frecuentes|\bfaq\b|soporte tecnico|ayuda con mi pedido)/.test(
+      n
+    )
+  ) {
+    return {
+      text: "Aquí tienes nuestro **Centro de Ayuda** interactivo. Explora las secciones rápidas, filtra las preguntas frecuentes o contáctanos directo:",
+      paso: state.paso,
+      options: [],
+      directive: "CENTRO_AYUDA",
+      state,
+      engine: "deterministic",
+    };
+  }
+
   // 4b. Conversational greetings / identity / help / acknowledgements (no catalog search)
   const cleanConv = n.replace(/[¡!¿?.,;:()]+/g, " ").replace(/\s+/g, " ").trim();
   if (
@@ -733,10 +749,10 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       return runDeterministicHarness({ ...req, message: "__SHUFFLE__" });
     }
     return {
-      text: "¿Qué necesitas aclarar? Toca un tema o escribe tu pregunta:",
+      text: "Aquí tienes nuestro **Centro de Ayuda** interactivo. Explora las secciones rápidas, filtra las preguntas frecuentes o contáctanos directo:",
       paso: state.paso,
-      options: ["Envíos y retiro", "Factura B2B", "Garantía SEC", "Hablar con ejecutivo"],
-      directive: null,
+      options: [],
+      directive: "CENTRO_AYUDA",
       state,
       engine: "deterministic",
     };
@@ -876,7 +892,8 @@ async function tryOpenRouterTurn(req: AgentTurnRequest): Promise<AgentTurnRespon
     /^horario:/i.test(req.message.trim()) ||
     /^datos(_b2b)?:/i.test(req.message.trim()) ||
     /^entrega:/i.test(req.message.trim()) ||
-    /^volumen_b2b:/i.test(req.message.trim())
+    /^volumen_b2b:/i.test(req.message.trim()) ||
+    /(tengo una duda|centro de ayuda|preguntas frecuentes|\bfaq\b)/.test(norm(req.message))
   ) {
     return null;
   }

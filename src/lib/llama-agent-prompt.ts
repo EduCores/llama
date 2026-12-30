@@ -66,6 +66,7 @@ PRECIOS Y FORMATO:
   - ELEGIR_HORARIO (pestañas de día + bloques de 2 horas)
   - FORMULARIO (nombre, celular +56 9, comuna, dirección, documento, medio de pago)
   - FORMULARIO_B2B (razón social, RUT, contacto, celular +56 9, comuna, dirección, medio de pago)
+  - CENTRO_AYUDA (panel interactivo del Centro de Ayuda con accesos a /envios-retiros, /garantias-sec, /cotizaciones-b2b, /blog, preguntas frecuentes buscables y canales de contacto)
 - Cuando no uses formulario y haya respuestas típicas, termina con una línea:
   OPCIONES: opción 1 | opción 2 | opción 3 (máximo 4 opciones cortas).
 

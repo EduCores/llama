@@ -34,6 +34,7 @@ import {
   SchedulePickerCard,
   WholesaleVolumeForm,
 } from "./AgentHarnessWidgets";
+import { HelpCenterPromptPanel } from "./HelpCenterPromptPanel";
 import type {
   AgentTurnResponse,
   CartActionPayload,
@@ -674,6 +675,13 @@ export function FloatingButtons() {
                         <MissionStartCards
                           disabled={agentTyping}
                           onSelect={(val) => void sendAgent(val)}
+                        />
+                      )}
+                      {m.directive === "CENTRO_AYUDA" && (
+                        <HelpCenterPromptPanel
+                          compact
+                          disabled={agentTyping}
+                          onAction={(val) => void sendAgent(val)}
                         />
                       )}
                       {m.directive === "ELEGIR_CATEGORIA" && (

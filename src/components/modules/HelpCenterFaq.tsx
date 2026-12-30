@@ -3,125 +3,21 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  HELP_CENTER_CATEGORIES,
+  HELP_CENTER_FAQS,
+  type FaqCategory,
+} from "@/lib/help-center-data";
 import { cn } from "@/lib/utils";
-
-type FaqCategory =
-  | "Todas"
-  | "Pedidos y Pagos"
-  | "Envíos y Retiros"
-  | "Garantías SEC"
-  | "Ventas B2B";
-
-interface FaqItem {
-  id: string;
-  category: Exclude<FaqCategory, "Todas">;
-  question: string;
-  answer: string;
-}
-
-const CATEGORIES: FaqCategory[] = [
-  "Todas",
-  "Pedidos y Pagos",
-  "Envíos y Retiros",
-  "Garantías SEC",
-  "Ventas B2B",
-];
-
-const FAQS: FaqItem[] = [
-  {
-    id: "pagos-medios",
-    category: "Pedidos y Pagos",
-    question: "¿Qué medios de pago aceptan en la tienda?",
-    answer:
-      "Aceptamos WebPay (tarjetas de débito, crédito y prepago vía Transbank), Mercado Pago (incluye cuotas según tarjeta) y Transferencia B2B para empresas y compras con factura.",
-  },
-  {
-    id: "pagos-guest",
-    category: "Pedidos y Pagos",
-    question: "¿Necesito crear una cuenta para comprar?",
-    answer:
-      "No. Contamos con Guest Checkout para finalizar tu compra rápido solo con tus datos de contacto, despacho y documento tributario.",
-  },
-  {
-    id: "pagos-factura",
-    category: "Pedidos y Pagos",
-    question: "¿Emiten boleta y factura electrónica con IVA?",
-    answer:
-      "Sí. Todos nuestros precios publicados incluyen IVA (19%). Puedes solicitar boleta o factura electrónica ingresando tu RUT y razón social en el checkout.",
-  },
-  {
-    id: "envios-gratis",
-    category: "Envíos y Retiros",
-    question: "¿Cuándo tengo envío gratis en la Región Metropolitana?",
-    answer:
-      "El envío en la Región Metropolitana es gratis para pedidos iguales o superiores a $49.990. Para montos menores, la tarifa RM es de $3.990 con plazo estimado de 24 a 48 horas hábiles.",
-  },
-  {
-    id: "envios-regiones",
-    category: "Envíos y Retiros",
-    question: "¿Despachan a todo Chile y cuáles son los plazos?",
-    answer:
-      "Sí, cubrimos las 16 regiones de Chile: Zona Central $4.990 (48-72h), Zona Norte y Sur $6.990 (3-4 días hábiles) y Zonas Extremas $9.990 (4-6 días hábiles). Puedes estimar tu envío en la página Envíos y Retiros.",
-  },
-  {
-    id: "envios-retiro",
-    category: "Envíos y Retiros",
-    question: "¿Dónde y en qué horario puedo retirar mi pedido?",
-    answer:
-      "Puedes retirar gratis en Santiago Centro, cerca de Metro República. Nuestro horario de atención es de lunes a jueves de 10:00 a 18:00h y viernes de 10:00 a 16:00h (sábados y domingos cerrado). Espera la confirmación por email o WhatsApp antes de venir.",
-  },
-  {
-    id: "sec-certificacion",
-    category: "Garantías SEC",
-    question: "¿Cómo verifico que un producto cuenta con certificación SEC?",
-    answer:
-      "Los artículos eléctricos e iluminación LED sujetos a normativa incluyen sello QR oficial verificable directamente en sec.cl. Si necesitas el certificado o ficha técnica antes de comprar, escríbenos por WhatsApp con el SKU.",
-  },
-  {
-    id: "garantia-legal",
-    category: "Garantías SEC",
-    question: "¿Cómo funciona la garantía legal en Chile?",
-    answer:
-      "Conforme a la Ley 19.496, cuentas con 6 meses desde la recepción del producto para optar por cambio, reparación gratuita o devolución del dinero en caso de fallas de fábrica.",
-  },
-  {
-    id: "garantia-comercial",
-    category: "Garantías SEC",
-    question: "¿Qué diferencia hay entre garantía legal y comercial?",
-    answer:
-      "Además de la garantía legal de 6 meses, diversas líneas de herramientas, instrumentos de medición y equipos industriales cuentan con garantía comercial extendida de 6 a 24 meses según fabricante y modelo.",
-  },
-  {
-    id: "b2b-descuentos",
-    category: "Ventas B2B",
-    question: "¿Ofrecen descuentos por volumen para empresas o contratistas?",
-    answer:
-      "Sí. Ofrecemos precios escalonados por cantidad con descuentos de hasta 30% según línea de producto. Puedes revisar los tramos en cada ficha o pedir una propuesta formal en Cotizaciones B2B.",
-  },
-  {
-    id: "b2b-oc",
-    category: "Ventas B2B",
-    question: "¿Trabajan con órdenes de compra y transferencia B2B?",
-    answer:
-      "Sí. Para compras corporativas, obras y distribuidores aceptamos transferencia bancaria y coordinación con orden de compra. Envíanos tu solicitud con RUT empresa y detalle de SKU.",
-  },
-  {
-    id: "b2b-cotizacion",
-    category: "Ventas B2B",
-    question: "¿Cómo solicito una cotización formal rápida?",
-    answer:
-      "Usa el formulario en Cotizaciones B2B para obtener un folio inmediato y enviarlo por WhatsApp o descargar el resumen en TXT. Si ya armaste tu carrito, puedes ir directo al Cotizador Express.",
-  },
-];
 
 export function HelpCenterFaq() {
   const [category, setCategory] = useState<FaqCategory>("Todas");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(FAQS[0].id);
+  const [openId, setOpenId] = useState<string | null>(HELP_CENTER_FAQS[0]?.id ?? null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FAQS.filter((item) => {
+    return HELP_CENTER_FAQS.filter((item) => {
       if (category !== "Todas" && item.category !== category) return false;
       if (!q) return true;
       return (
@@ -146,7 +42,7 @@ export function HelpCenterFaq() {
           />
         </div>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
+          {HELP_CENTER_CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
               <button

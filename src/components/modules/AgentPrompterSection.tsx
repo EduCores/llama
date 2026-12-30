@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
@@ -26,6 +26,7 @@ import {
   makeMsgId,
   readableUserEcho,
 } from "@/lib/agent-client";
+import { FLOW_STEPS } from "@/lib/llama-agent-protocol";
 import {
   AgentLeadDrawer,
   AgentStepper,
@@ -40,6 +41,7 @@ import {
   SchedulePickerCard,
   WholesaleVolumeForm,
 } from "./AgentHarnessWidgets";
+import { HelpCenterPromptPanel } from "./HelpCenterPromptPanel";
 import type { ChatMessage, ConfirmedOrder } from "@/lib/llama-agent-types";
 
 const DEFAULT_GREETING =
@@ -59,7 +61,17 @@ export function AgentPrompterSection() {
   const [input, setInput] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [showLoadingBar, setShowLoadingBar] = useState(false);
   const [listening, setListening] = useState(false);
+
+  useEffect(() => {
+    if (!typing) {
+      setShowLoadingBar(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowLoadingBar(true), 180);
+    return () => window.clearTimeout(timer);
+  }, [typing]);
   const [showLeadDrawer, setShowLeadDrawer] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [previewOrder, setPreviewOrder] = useState<ConfirmedOrder | null>(null);
@@ -68,6 +80,39 @@ export function AgentPrompterSection() {
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+  const hasInteractedRef = useRef(false);
+  const lastScrolledKeyRef = useRef<string | null>(null);
+
+  const scrollIntoPrompterView = useCallback(
+    (target: HTMLElement | null, opts?: { forceEnsureBottom?: boolean }) => {
+      if (typeof window === "undefined" || !target) return;
+      const header = document.querySelector("header");
+      const headerPos = header ? window.getComputedStyle(header).position : "";
+      const headerHeight =
+        header && (headerPos === "sticky" || headerPos === "fixed")
+          ? header.getBoundingClientRect().height
+          : 0;
+      const stickyOffset = headerHeight + 16;
+      const rect = target.getBoundingClientRect();
+
+      const topHiddenAbove = rect.top < stickyOffset - 8;
+      const clippedBelow =
+        Boolean(opts?.forceEnsureBottom) &&
+        rect.bottom > window.innerHeight &&
+        rect.top > stickyOffset;
+
+      if (!topHiddenAbove && !clippedBelow) return;
+
+      const targetTop = Math.max(0, window.scrollY + rect.top - stickyOffset);
+      const prefersReduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      window.scrollTo({
+        top: targetTop,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
+    },
+    []
+  );
 
   const suggestions = useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -141,6 +186,7 @@ export function AgentPrompterSection() {
 
     clearPendingNav();
     setShowSuggestions(false);
+    hasInteractedRef.current = true;
 
     const userText = opts?.displayText ?? readableUserEcho(raw);
     const historySnapshot = useAgent.getState().messages.map((m) => ({
@@ -277,10 +323,17 @@ export function AgentPrompterSection() {
 
   const handleRestart = () => {
     clearPendingNav();
+    hasInteractedRef.current = true;
+    lastScrolledKeyRef.current = null;
     setTyping(false);
     setShowLeadDrawer(false);
     setShowHistory(false);
     clearMessages();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        scrollIntoPrompterView(searchBoxRef.current);
+      });
+    });
   };
 
   // Messages excluding initial greeting
@@ -306,6 +359,32 @@ export function AgentPrompterSection() {
   const visibleOlderMsgs = olderMsgs.filter((m) => !m.directAction);
   const latestMsgs = conversationMsgs.slice(latestStartIdx);
   const lastMsg = messages[messages.length - 1];
+
+  const isCompletedStep = Boolean(
+    lastMsg?.confirmedOrder ||
+      (harnessState.paso &&
+        harnessState.paso.step > FLOW_STEPS[harnessState.paso.flow].length)
+  );
+
+  useEffect(() => {
+    if (!hasInteractedRef.current || !hasConversation || typing) return;
+    const scrollKey = `${lastMsg?.id ?? "none"}:${isCompletedStep ? "done" : "step"}`;
+    if (lastScrolledKeyRef.current === scrollKey) return;
+    lastScrolledKeyRef.current = scrollKey;
+
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        scrollIntoPrompterView(resultsRef.current ?? searchBoxRef.current, {
+          forceEnsureBottom: isCompletedStep,
+        });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, [typing, lastMsg?.id, isCompletedStep, hasConversation, scrollIntoPrompterView]);
 
   const selectedQuotedOption =
     harnessState.quotedOptions.find(
@@ -337,6 +416,14 @@ export function AgentPrompterSection() {
             disabled={typing}
             onSelect={(val) => void sendPrompt(val, { directAction: true })}
           />
+        )}
+        {m.directive === "CENTRO_AYUDA" && (
+          <div className="w-full">
+            <HelpCenterPromptPanel
+              disabled={typing}
+              onAction={(val) => void sendPrompt(val, { directAction: true })}
+            />
+          </div>
         )}
         {m.directive === "ELEGIR_CATEGORIA" && (
           <div className="w-full">
@@ -439,44 +526,40 @@ export function AgentPrompterSection() {
       <div className="rounded-2xl border border-slate-200 dark:border-blue-900/70 bg-gradient-to-b from-white via-[#F7FAFE] to-[#EBF2FA]/70 dark:from-[#0E1F38] dark:via-[#0B172A] dark:to-[#091426] shadow-sm overflow-hidden">
         {/* Top Prompter Header & Composer */}
         <div className="p-5 md:p-6 space-y-4">
-          {/* Minimal Conversation Toolbar */}
-          {hasConversation && (
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowLeadDrawer((v) => !v)}
-                title="Ver datos capturados y cotizaciones"
-                aria-label="Ver datos capturados"
-                className={`h-8 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors ${
-                  showLeadDrawer
-                    ? "border-[#F5C542] bg-[#F5C542] text-[#0B172A]"
-                    : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
-                }`}
-              >
-                <ClipboardList className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Resumen</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRestart}
-                title="Nueva búsqueda"
-                aria-label="Nueva búsqueda"
-                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542] inline-flex items-center gap-1 transition-colors"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Nueva búsqueda</span>
-              </button>
-            </div>
-          )}
-
-          {/* Greeting Bubble (shown before conversation starts) */}
-          {!hasConversation && (
-            <div className="bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100 rounded-2xl px-4 py-3 w-full">
-              <span className="text-base leading-relaxed break-words">
-                {DEFAULT_GREETING}
-              </span>
-            </div>
-          )}
+          {/* Stable Header Row (prevents search bar vertical jump on first click) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 min-h-[40px] bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100 rounded-2xl px-4 py-2 w-full">
+            <span className="text-[14px] sm:text-[15px] font-medium leading-snug break-words min-w-0">
+              {hasConversation ? "Asistente de compras Llama Import" : DEFAULT_GREETING}
+            </span>
+            {hasConversation && (
+              <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setShowLeadDrawer((v) => !v)}
+                  title="Ver datos capturados y cotizaciones"
+                  aria-label="Ver datos capturados"
+                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors ${
+                    showLeadDrawer
+                      ? "border-[#F5C542] bg-[#F5C542] text-[#0B172A]"
+                      : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
+                  }`}
+                >
+                  <ClipboardList className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Resumen</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  title="Nueva búsqueda"
+                  aria-label="Nueva búsqueda"
+                  className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542] inline-flex items-center gap-1 transition-colors"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Nueva búsqueda</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Gemini-Style E-Commerce Prompt Bar + Expanding Workspace */}
           <div className="w-full">
@@ -519,7 +602,7 @@ export function AgentPrompterSection() {
                     }
                     className="hidden sm:block flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                   />
-                  <div className="flex items-center gap-2 w-full sm:w-auto pt-2 border-t border-slate-100 dark:border-blue-900/50 sm:border-0 sm:pt-0 sm:contents">
+                  <div className="flex items-center gap-2 w-full sm:w-auto sm:shrink-0 pt-2 sm:pt-0 border-t border-slate-100 dark:border-blue-900/50 sm:border-t-0">
                     {input && (
                       <button
                         type="button"
@@ -609,8 +692,19 @@ export function AgentPrompterSection() {
                   </div>
                 )}
 
+                <div
+                  aria-hidden="true"
+                  className={`h-1 w-full bg-gradient-to-r from-[#E62E04] via-[#F5C542] to-[#E62E04] transition-opacity duration-150 ${
+                    showLoadingBar ? "opacity-100 animate-pulse" : "opacity-0"
+                  }`}
+                />
+
                 {!hasConversation ? (
-                  <div className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#091527]/70 px-3.5 py-3">
+                  <div
+                    className={`border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#091527]/70 px-3.5 py-3 ${
+                      typing ? "pointer-events-none" : ""
+                    }`}
+                  >
                     <MissionStartCards
                       embedded
                       disabled={typing}
@@ -620,7 +714,7 @@ export function AgentPrompterSection() {
                 ) : (
                   <div
                     ref={resultsRef}
-                    className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/50 dark:bg-[#091527]/50"
+                    className="scroll-mt-36 border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/50 dark:bg-[#091527]/50"
                   >
                     <AgentStepper
                       paso={harnessState.paso}
@@ -697,7 +791,11 @@ export function AgentPrompterSection() {
                         if (m.directAction && Boolean(m.directive)) {
                           return (
                             <div key={m.id} className="space-y-3">
-                              {isLatestAgent && !typing && renderInteractiveControls(m)}
+                              {isLatestAgent && (
+                                <div className={typing ? "pointer-events-none" : undefined}>
+                                  {renderInteractiveControls(m)}
+                                </div>
+                              )}
                             </div>
                           );
                         }
@@ -712,13 +810,17 @@ export function AgentPrompterSection() {
                               </div>
                             </div>
 
-                            {isLatestAgent && !typing && renderInteractiveControls(m)}
+                            {isLatestAgent && (
+                              <div className={typing ? "pointer-events-none" : undefined}>
+                                {renderInteractiveControls(m)}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
 
-                      {/* Clean Typing Indicator */}
-                      {typing && (
+                      {/* Clean Typing Indicator (only on free-text user turns) */}
+                      {typing && lastMsg?.role === "user" && (
                         <div className="flex justify-start">
                           <div className="bg-[#EBF2FA] dark:bg-[#162D4D] rounded-2xl px-4 py-3 text-base flex gap-1.5 items-center">
                             <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce" />

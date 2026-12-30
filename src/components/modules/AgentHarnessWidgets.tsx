@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -228,19 +229,17 @@ export function MissionStartCards({
       : "grid grid-cols-2 gap-2 pt-1";
 
   const buttonClass = embedded
-    ? "group text-left rounded-xl border border-slate-200/90 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#E62E04] dark:hover:border-[#F5C542] hover:bg-orange-50/40 dark:hover:bg-[#102442] hover:shadow-md px-3.5 py-3.5 min-h-[76px] flex items-center gap-3 transition-all disabled:opacity-50"
-    : "text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-md p-3 flex flex-col gap-1.5 transition-all disabled:opacity-50";
+    ? "group text-left rounded-xl border border-slate-200/90 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#E62E04] dark:hover:border-[#F5C542] hover:bg-orange-50/40 dark:hover:bg-[#102442] hover:shadow-md px-3.5 py-3.5 min-h-[76px] flex items-center gap-3 transition-[border-color,background-color,box-shadow] disabled:cursor-wait"
+    : "text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-md p-3 flex flex-col gap-1.5 transition-[border-color,background-color,box-shadow] disabled:cursor-wait";
 
   return (
     <div className={gridClass}>
-      {cards.map((c, idx) => (
+      {cards.map((c) => (
         <motion.button
           key={c.label}
           type="button"
           disabled={disabled}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: idx * 0.04 }}
+          initial={false}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => onSelect(c.send)}
@@ -295,7 +294,7 @@ export function CategoryPickerGrid({
 }) {
   return (
     <div className={wide ? "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1" : "grid grid-cols-2 gap-1.5 pt-1"}>
-      {superCategories.map((cat, idx) => {
+      {superCategories.map((cat) => {
         const Icon = CAT_ICONS[cat.icon] ?? Cpu;
         const count = cat.subcategories.reduce((a, b) => a + b.count, 0);
         return (
@@ -303,13 +302,11 @@ export function CategoryPickerGrid({
             key={cat.id}
             type="button"
             disabled={disabled}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, delay: idx * 0.025 }}
+            initial={false}
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onSelect(`cat:${cat.id}`, cat.name)}
-            className="text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-sm p-2 flex items-center gap-2 transition-all disabled:opacity-50"
+            className="text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-sm p-2 flex items-center gap-2 transition-[border-color,background-color,box-shadow] disabled:cursor-wait"
           >
             <span className={`h-8 w-8 rounded-lg grid place-items-center shrink-0 text-white ${cat.color}`}>
               <Icon className="h-4 w-4" />
@@ -354,7 +351,7 @@ export function ProductOptionCards({
     return (
       <div className="space-y-3 pt-1">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {options.map((op, idx) => {
+          {options.map((op) => {
             const isRec = op.label === "Recomendada";
             const handleQuickAdd = () => {
               const prod = products.find((p) => p.id === op.productId);
@@ -370,9 +367,7 @@ export function ProductOptionCards({
                 key={op.productId}
                 role="button"
                 tabIndex={disabled ? -1 : 0}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, delay: idx * 0.05 }}
+                initial={false}
                 whileHover={disabled ? undefined : { y: -3 }}
                 onClick={() => {
                   if (!disabled) {
@@ -385,8 +380,8 @@ export function ProductOptionCards({
                     onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`);
                   }
                 }}
-                className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-all hover:shadow-md cursor-pointer ${
-                  disabled ? "opacity-60 pointer-events-none" : ""
+                className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-[border-color,background-color,box-shadow] hover:shadow-md cursor-pointer ${
+                  disabled ? "pointer-events-none cursor-wait" : ""
                 } ${
                   isRec
                     ? "border-[#F5C542] bg-[#FFFBEB] dark:bg-[#13294B] shadow-sm"
@@ -505,20 +500,18 @@ export function ProductOptionCards({
 
   return (
     <div className="space-y-2 pt-1">
-      {options.map((op, idx) => {
+      {options.map((op) => {
         const isRec = op.label === "Recomendada";
         return (
           <motion.button
             key={op.productId}
             type="button"
             disabled={disabled}
-            initial={{ opacity: 0, x: -6 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.22, delay: idx * 0.05 }}
+            initial={false}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`)}
-            className={`w-full text-left rounded-xl border p-2.5 flex gap-2.5 items-center transition-all disabled:opacity-50 ${
+            className={`w-full text-left rounded-xl border p-2.5 flex gap-2.5 items-center transition-[border-color,background-color,box-shadow] disabled:cursor-wait ${
               isRec
                 ? "border-[#F5C542] bg-[#FFFBEB] dark:bg-[#13294B] shadow-sm"
                 : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
@@ -1479,9 +1472,7 @@ export function OrderConfirmCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96, y: 6 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+      initial={false}
       className="mt-2 rounded-xl border-2 border-[#1E4E8C] dark:border-[#F5C542] bg-white dark:bg-[#0B192E] p-3 space-y-2.5 text-sm shadow-lg"
     >
       <div className="flex items-center gap-2 bg-[#EBF2FA] dark:bg-[#13294B] -m-3 mb-2 p-2.5 rounded-t-[10px] border-b border-slate-200 dark:border-blue-900/50">
@@ -1562,6 +1553,15 @@ export function QuotePreviewModal({
   order: ConfirmedOrder | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!order) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [order, onClose]);
+
   if (!order) return null;
   const html = buildQuoteHtml(order);
 
@@ -1577,37 +1577,66 @@ export function QuotePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-[90] bg-black/70 p-3 md:p-6 flex items-center justify-center"
+      className="fixed inset-0 z-[90] bg-[#191919]/75 dark:bg-[#060D1A]/80 backdrop-blur-sm p-3 md:p-6 flex items-center justify-center"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Cotización ${order.folio}`}
     >
       <div
-        className="w-full max-w-4xl h-[90vh] bg-white rounded-xl overflow-hidden flex flex-col shadow-2xl"
+        className="w-full max-w-4xl h-[90vh] bg-[#F5F5F5] dark:bg-[#0C1A2E] rounded-2xl border border-slate-200/80 dark:border-blue-900/70 overflow-hidden flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-[#163A6B] text-white px-4 py-3 flex items-center justify-between gap-2 border-b-2 border-[#F5C542]">
-          <div className="font-bold text-base truncate">Cotización Llama Import · {order.folio}</div>
+        <div className="h-1 w-full bg-gradient-to-r from-[#E62E04] via-[#FF6A3D] to-[#F5C542] shrink-0" />
+        <div className="bg-white dark:bg-[#0C1A2E] px-4 py-3 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-blue-900/60 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 rounded-xl bg-[#FFF5F0] dark:bg-[#10213A] border border-[#FFE0D4] dark:border-blue-800/70 p-1 flex items-center justify-center shrink-0">
+              <Image
+                src="/logo1.png"
+                alt="Llama Import"
+                width={36}
+                height={36}
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="font-black text-[15px] sm:text-[16px] tracking-tight truncate">
+                  <span className="text-[#E62E04] dark:text-[#FF5A36]">LLAMA</span>{" "}
+                  <span className="text-[#191919] dark:text-white">IMPORT</span>
+                </div>
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full rounded-full-keep bg-[#FFEBE6] text-[#E62E04] dark:bg-red-950/60 dark:text-red-300 text-[10px] font-black uppercase tracking-wide shrink-0">
+                  {order.flow === "mayorista" ? "Cotización B2B" : "Resumen de Pedido"}
+                </span>
+              </div>
+              <div className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Folio {order.folio} · Total {fmtCLP(order.grandTotal)}
+              </div>
+            </div>
+          </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={printQuote}
-              className="px-3 py-1.5 rounded-lg bg-[#F5C542] text-[#0B172A] text-sm font-bold flex items-center gap-1 hover:bg-[#E5AF1E]"
+              className="h-9 px-4 rounded-full rounded-full-keep bg-[#E62E04] hover:bg-[#CC2803] dark:bg-[#F5C542] dark:hover:bg-[#E5AF1E] text-white dark:text-[#0B172A] text-[13px] font-black inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" /> Imprimir / PDF
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/15"
+              className="h-9 w-9 rounded-full rounded-full-keep bg-slate-100 hover:bg-slate-200 dark:bg-[#10213A] dark:hover:bg-[#162D4D] border border-slate-200/80 dark:border-blue-800/70 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Cerrar vista previa"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
-        <iframe title={`Vista previa ${order.folio}`} srcDoc={html} className="flex-1 w-full bg-white" />
+        <iframe
+          title={`Vista previa ${order.folio}`}
+          srcDoc={html}
+          className="flex-1 w-full bg-[#F5F5F5] border-0"
+        />
       </div>
     </div>
   );
