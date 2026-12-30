@@ -18,6 +18,7 @@ import { useCart } from "@/store/cart";
 import { toast } from "@/store/toast";
 import { formatCLP, cn } from "@/lib/utils";
 import { MarketplaceProductCard } from "@/components/modules/MarketplaceProductCard";
+import { AgentPrompterSection } from "@/components/modules/AgentPrompterSection";
 import type { SuperCategoryId } from "@/types";
 
 type SortKey = "recommended" | "best" | "price-asc" | "discount";
@@ -100,6 +101,9 @@ export function MarketplaceHome() {
 
   return (
     <div className="pb-14 space-y-6 md:space-y-8">
+      {/* 0. Gemini-Style E-Commerce Agent Prompter */}
+      <AgentPrompterSection />
+
       {/* 1. Promotional Bento Grid */}
       <section className="container px-4 pt-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

@@ -181,9 +181,11 @@ export function AgentStepper({
 export function MissionStartCards({
   onSelect,
   disabled,
+  wide = false,
 }: {
   onSelect: (value: string) => void;
   disabled?: boolean;
+  wide?: boolean;
 }) {
   const cards = [
     {
@@ -217,7 +219,7 @@ export function MissionStartCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2 pt-1">
+    <div className={wide ? "grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1" : "grid grid-cols-2 gap-2 pt-1"}>
       {cards.map((c, idx) => (
         <motion.button
           key={c.label}
@@ -251,12 +253,14 @@ export function MissionStartCards({
 export function CategoryPickerGrid({
   onSelect,
   disabled,
+  wide = false,
 }: {
   onSelect: (categoryId: string, label: string) => void;
   disabled?: boolean;
+  wide?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-1.5 pt-1">
+    <div className={wide ? "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1" : "grid grid-cols-2 gap-1.5 pt-1"}>
       {superCategories.map((cat, idx) => {
         const Icon = CAT_ICONS[cat.icon] ?? Cpu;
         const count = cat.subcategories.reduce((a, b) => a + b.count, 0);
@@ -295,12 +299,14 @@ export function ProductOptionCards({
   onShuffle,
   onDoubt,
   disabled,
+  wide = false,
 }: {
   options: QuotedOption[];
   onChoose: (optionNumber: number, label: string) => void;
   onShuffle: () => void;
   onDoubt: () => void;
   disabled?: boolean;
+  wide?: boolean;
 }) {
   if (!options.length) return null;
 
@@ -309,6 +315,136 @@ export function ProductOptionCards({
     Recomendada: "bg-[#F5C542] text-[#0B172A]",
     Profesional: "bg-[#1E4E8C] text-white dark:bg-[#2563EB]",
   };
+
+  if (wide) {
+    return (
+      <div className="space-y-3 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {options.map((op, idx) => {
+            const isRec = op.label === "Recomendada";
+            const handleQuickAdd = () => {
+              const prod = products.find((p) => p.id === op.productId);
+              if (!prod) return;
+              useCart.getState().addItem(prod, 1);
+              toast(`Agregado al carrito: ${prod.name}`, {
+                description: "Cantidad: 1",
+                variant: "success",
+              });
+            };
+            return (
+              <motion.div
+                key={op.productId}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: idx * 0.05 }}
+                className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-all hover:shadow-md ${
+                  isRec
+                    ? "border-[#F5C542] bg-[#FFFBEB] dark:bg-[#13294B] shadow-sm"
+                    : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
+                }`}
+              >
+                <div className="h-40 w-full rounded-xl bg-white border border-slate-100 dark:border-blue-900/60 p-3 flex items-center justify-center relative overflow-hidden">
+                  <span
+                    className={`absolute top-2 left-2 text-[11px] font-black uppercase px-2 py-0.5 rounded-md shadow-xs ${
+                      badgeStyles[op.label] ?? badgeStyles.Económica
+                    }`}
+                  >
+                    {isRec ? "★ Recomendada" : op.label}
+                  </span>
+                  {op.secCertified && (
+                    <span className="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 inline-flex items-center gap-0.5">
+                      <ShieldCheck className="h-3 w-3" /> SEC
+                    </span>
+                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={op.image}
+                    alt={op.name}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+
+                <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="truncate uppercase tracking-wide">{op.brand}</span>
+                    <span className="shrink-0 px-2 py-0.5 rounded-full rounded-full-keep bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-bold">
+                      Stock: {op.stock}
+                    </span>
+                  </div>
+                  <div className="text-sm font-extrabold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                    {op.name}
+                  </div>
+                  {op.warranty && (
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      Garantía: {op.warranty}
+                    </div>
+                  )}
+                  <div className="pt-1 mt-auto">
+                    <div className="text-lg font-black text-[#163A6B] dark:text-[#F5C542] leading-tight">
+                      {fmtCLP(op.total)}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      ({fmtCLP(op.neto)} + IVA)
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`)}
+                    className={`flex-1 h-9 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-50 ${
+                      isRec
+                        ? "bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A]"
+                        : "bg-[#1E4E8C] hover:bg-[#163A6B] text-white"
+                    }`}
+                  >
+                    Elegir opción <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={handleQuickAdd}
+                    title="Agregar al carrito"
+                    aria-label={`Agregar ${op.name} al carrito`}
+                    className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 dark:border-blue-800 bg-white dark:bg-[#10213A] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] text-[#163A6B] dark:text-[#F5C542] grid place-items-center transition-colors disabled:opacity-50"
+                  >
+                    <ShoppingCart className="h-4 w-4" />
+                  </button>
+                  <Link
+                    href={`/producto/${op.productId}`}
+                    className="h-9 px-2.5 shrink-0 rounded-xl border border-slate-200 dark:border-blue-800 bg-white dark:bg-[#10213A] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center justify-center transition-colors"
+                  >
+                    Ver ficha
+                  </Link>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onShuffle}
+            className="h-9 px-4 rounded-xl border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#0B192E] hover:bg-[#EBF2FA] dark:hover:bg-[#162D4D] text-sm font-bold text-[#163A6B] dark:text-slate-100 inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+          >
+            <Shuffle className="h-3.5 w-3.5" /> Ver otras 3 opciones
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onDoubt}
+            className="h-9 px-4 rounded-xl border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#0B192E] hover:bg-[#EBF2FA] dark:hover:bg-[#162D4D] text-sm font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+          >
+            <HelpCircle className="h-3.5 w-3.5" /> Tengo una duda
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2 pt-1">
