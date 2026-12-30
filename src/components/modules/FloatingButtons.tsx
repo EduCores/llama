@@ -2,7 +2,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  ArrowUp,
   Send,
   Mic,
   MicOff,
@@ -102,7 +101,6 @@ function readableUserEcho(raw: string): string {
 export function FloatingButtons() {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
-  const [showTop, setShowTop] = useState(false);
   const {
     isOpen: agentOpen,
     setOpen: setAgentOpen,
@@ -245,18 +243,27 @@ export function FloatingButtons() {
     container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [agentMessages, agentTyping, agentOpen, agentCollapsed]);
 
+  const [showFloatingAgent, setShowFloatingAgent] = useState(false);
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 400);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const updateVisibility = () => {
+      const scrolledPastTop = window.scrollY > 180;
+      const prompter = document.getElementById("home-agent-prompter");
+      if (prompter) {
+        const rect = prompter.getBoundingClientRect();
+        setShowFloatingAgent(scrolledPastTop && rect.bottom <= 20);
+      } else {
+        setShowFloatingAgent(scrolledPastTop);
+      }
+    };
 
-  const [showGreetingBubble, setShowGreetingBubble] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setShowGreetingBubble(false), 30_000);
-    return () => clearTimeout(timer);
-  }, []);
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", updateVisibility, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateVisibility);
+      window.removeEventListener("resize", updateVisibility);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     return () => {
@@ -525,7 +532,7 @@ export function FloatingButtons() {
     <>
       {agentOpen && (
         <FloatingAgentWindow
-          storageKey="llama-floating-chat"
+          storageKey="llama-floating-chat-v2"
           title={
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -551,8 +558,8 @@ export function FloatingButtons() {
           onClose={() => setAgentOpen(false)}
           defaultWidth={440}
           defaultHeight={600}
-          defaultRight={24}
-          defaultBottom={96}
+          defaultRight={180}
+          defaultBottom={24}
           expandedHeightClass="h-[min(600px,calc(100vh-24px))]"
           headerActions={
             <>
@@ -813,85 +820,50 @@ export function FloatingButtons() {
 
       <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end gap-3">
         <AnimatePresence>
-          {showTop && (
-            <motion.button
-              initial={{ opacity: 0, y: 16, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.8 }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="h-11 w-11 md:h-12 md:w-12 rounded-full rounded-full-keep bg-[#1E4E8C] text-white shadow-lg flex items-center justify-center hover:bg-[#163A6B] transition-colors"
-              aria-label="Volver arriba"
+          {(showFloatingAgent || agentOpen) && (
+            <motion.div
+              initial={{ opacity: 0, x: 24, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 24, scale: 0.9 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="relative flex items-center"
             >
-              <ArrowUp className="h-5 w-5" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-
-        <div className="relative flex items-center gap-2.5">
-          <AnimatePresence>
-            {showGreetingBubble && (!agentOpen || agentCollapsed) && (
               <motion.button
-                type="button"
-                initial={{ opacity: 0, x: 10, scale: 0.95 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 10, scale: 0.95 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                key={`agent-${agentPulse}`}
                 onClick={() => {
-                  setAgentOpen(true);
-                  setAgentCollapsed(false);
+                  if (!agentOpen) {
+                    setAgentOpen(true);
+                    setAgentCollapsed(false);
+                  } else if (agentCollapsed) {
+                    setAgentCollapsed(false);
+                  } else {
+                    setAgentOpen(false);
+                  }
                 }}
-                aria-label="Abrir chat: ¿En qué te puedo ayudar hoy?"
-                className="group relative rounded-2xl bg-[#225197] text-white border-2 border-white px-3.5 py-2 text-xs md:text-sm font-bold shadow-[0_6px_20px_rgba(11,23,42,0.22)] whitespace-nowrap hover:border-[#F5C542] transition-colors cursor-pointer"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1, type: "spring", stiffness: 260, damping: 18 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={`relative flex items-center justify-center bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] rounded-xl cursor-pointer ${
+                  agentPulse ? "animate-wiggle" : ""
+                }`}
+                aria-label="Agente IA Llama Import"
               >
                 <span
                   aria-hidden
-                  className="inline-block h-2 w-2 rounded-full rounded-full-keep bg-emerald-500 mr-1.5 animate-pulse align-middle"
+                  className="pointer-events-none absolute inset-x-1 bottom-1 top-4 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(11,23,42,0.27)_0%,rgba(11,23,42,0.14)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,0.42)_0%,rgba(11,23,42,0.27)_50%,transparent_76%)] blur-xl scale-110"
                 />
-                <span>¿En qué te puedo ayudar hoy?</span>
-                <span
-                  aria-hidden
-                  className="absolute -right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 bg-[#225197] border-r-2 border-t-2 border-white group-hover:border-[#F5C542] transition-colors"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/agente1.png"
+                  alt="Agente IA Llama Import"
+                  className="relative z-10 h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_10px_22px_rgba(11,23,42,0.26))_drop-shadow(0_4px_10px_rgba(11,23,42,0.16))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_18px_rgba(255,255,255,0.12))_drop-shadow(0_12px_24px_rgba(0,0,0,0.41))]"
                 />
               </motion.button>
-            )}
-          </AnimatePresence>
-
-          <motion.button
-            key={`agent-${agentPulse}`}
-            onClick={() => {
-              if (!agentOpen) {
-                setAgentOpen(true);
-                setAgentCollapsed(false);
-              } else if (agentCollapsed) {
-                setAgentCollapsed(false);
-              } else {
-                setAgentOpen(false);
-              }
-            }}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 18 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className={`relative flex items-center justify-center bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] rounded-xl cursor-pointer ${
-              agentPulse ? "animate-wiggle" : ""
-            }`}
-            aria-label="Agente IA Llama Import"
-          >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-1 bottom-1 top-4 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(11,23,42,0.27)_0%,rgba(11,23,42,0.14)_48%,transparent_74%)] dark:bg-[radial-gradient(circle,rgba(0,0,0,0.42)_0%,rgba(11,23,42,0.27)_50%,transparent_76%)] blur-xl scale-110"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/agente1.png"
-              alt="Agente IA Llama Import"
-              className="relative z-10 h-[159px] md:h-[189px] w-auto object-contain select-none pointer-events-none [filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_10px_22px_rgba(11,23,42,0.26))_drop-shadow(0_4px_10px_rgba(11,23,42,0.16))] dark:[filter:drop-shadow(1px_0_0_rgba(255,248,231,0.72))_drop-shadow(-1px_0_0_rgba(255,248,231,0.72))_drop-shadow(0_1px_0_rgba(255,248,231,0.72))_drop-shadow(0_-1px_0_rgba(255,248,231,0.72))_drop-shadow(0_0_18px_rgba(255,255,255,0.12))_drop-shadow(0_12px_24px_rgba(0,0,0,0.41))]"
-            />
-          </motion.button>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <motion.a
           href="https://wa.me/56937479835?text=Hola%20Llama%20Import,%20quiero%20hacer%20una%20consulta"

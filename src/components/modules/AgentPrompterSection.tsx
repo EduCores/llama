@@ -1,5 +1,7 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Pointer,
@@ -9,7 +11,10 @@ import {
   ClipboardList,
   ChevronDown,
   ChevronUp,
+  X,
 } from "lucide-react";
+import { products } from "@/lib/mock-data";
+import { formatCLP } from "@/lib/utils";
 import { AgentMarkdown } from "./agent-markdown";
 import { useAgent } from "@/store/agent";
 import { safeNavPath } from "@/lib/agent-chat";
@@ -38,7 +43,7 @@ import {
 import type { ChatMessage, ConfirmedOrder } from "@/lib/llama-agent-types";
 
 const DEFAULT_GREETING =
-  "Hola, soy tu asistente de compras, dime cómo quieres comprar";
+  "Hola, soy tu asistente de compras, dime qué quieres comprar";
 
 export function AgentPrompterSection() {
   const router = useRouter();
@@ -52,6 +57,7 @@ export function AgentPrompterSection() {
   } = useAgent();
 
   const [input, setInput] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
   const [showLeadDrawer, setShowLeadDrawer] = useState(false);
@@ -61,6 +67,40 @@ export function AgentPrompterSection() {
   const recognitionRef = useRef<any>(null);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  const suggestions = useMemo(() => {
+    const q = input.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.subcategory.toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [input]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   const clearPendingNav = () => {
     if (navTimerRef.current) {
@@ -100,6 +140,7 @@ export function AgentPrompterSection() {
     if (typing) return;
 
     clearPendingNav();
+    setShowSuggestions(false);
 
     const userText = opts?.displayText ?? readableUserEcho(raw);
     const historySnapshot = useAgent.getState().messages.map((m) => ({
@@ -397,7 +438,7 @@ export function AgentPrompterSection() {
     >
       <div className="rounded-2xl border border-slate-200 dark:border-blue-900/70 bg-gradient-to-b from-white via-[#F7FAFE] to-[#EBF2FA]/70 dark:from-[#0E1F38] dark:via-[#0B172A] dark:to-[#091426] shadow-sm overflow-hidden">
         {/* Top Prompter Header & Composer */}
-        <div className="p-4 md:p-6 space-y-4">
+        <div className="p-5 md:p-6 space-y-4">
           {/* Minimal Conversation Toolbar */}
           {hasConversation && (
             <div className="flex items-center justify-end gap-1.5">
@@ -439,24 +480,16 @@ export function AgentPrompterSection() {
 
           {/* Gemini-Style E-Commerce Prompt Bar + Expanding Workspace */}
           <div className="w-full">
-            <div className="prompter-animated-border">
+            <div id="home-agent-prompter" ref={searchBoxRef} className="prompter-animated-border">
               <div className="bg-white dark:bg-[#0B192E] rounded-[13.5px] overflow-hidden">
-                <div className="p-2.5 pl-3 flex items-center gap-2.5">
-                  <div className="relative h-11 w-11 sm:h-12 sm:w-12 shrink-0 flex items-center justify-center">
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(245,197,66,0.35)_0%,rgba(230,46,4,0.12)_55%,transparent_75%)] blur-sm"
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/agente1.png"
-                      alt="Llama Import"
-                      className="relative z-10 h-11 sm:h-12 w-auto object-contain select-none pointer-events-none animate-floaty drop-shadow-[0_4px_8px_rgba(11,23,42,0.25)]"
-                    />
-                  </div>
+                <div className="p-2.5 pl-4 flex items-center gap-2">
                   <input
                     value={input}
-                    onChange={(e) => setInput(e.target.value)}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => input.trim() && setShowSuggestions(true)}
                     onKeyDown={(e) => e.key === "Enter" && void sendPrompt()}
                     placeholder={
                       listening
@@ -465,6 +498,19 @@ export function AgentPrompterSection() {
                     }
                     className="flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
                   />
+                  {input && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInput("");
+                        setShowSuggestions(false);
+                      }}
+                      aria-label="Limpiar búsqueda"
+                      className="h-7 w-7 rounded-full rounded-full-keep flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-[#162D4D] cursor-pointer shrink-0"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={toggleVoice}
@@ -483,15 +529,65 @@ export function AgentPrompterSection() {
                     disabled={typing}
                     onClick={() => void sendPrompt()}
                     aria-label="Buscar con el agente"
-                    className="bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] font-extrabold rounded-xl px-4 h-10 shrink-0 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="h-10 px-5 rounded-full rounded-full-keep bg-[#191919] hover:bg-[#E62E04] dark:bg-[#E62E04] dark:hover:bg-[#FF4747] text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     <Pointer className="h-4 w-4" />
-                    <span className="hidden sm:inline text-sm">Buscar</span>
+                    <span className="hidden sm:inline text-[14px] font-bold">Buscar</span>
                   </button>
                 </div>
 
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="border-t border-slate-100 dark:border-blue-900/60 bg-white dark:bg-[#10213A]">
+                    {suggestions.map((p) => (
+                      <Link
+                        key={p.id}
+                        href={`/producto/${p.id}`}
+                        onClick={() => setShowSuggestions(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-[#162D4D] border-b last:border-b-0 border-slate-100 dark:border-blue-900/50 transition-colors"
+                      >
+                        <Image
+                          src={p.images[0]}
+                          alt={p.name}
+                          width={44}
+                          height={44}
+                          className="h-11 w-11 rounded-lg object-cover bg-slate-50 dark:bg-[#0C1A2E] border border-slate-200 dark:border-blue-800/60 shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[15px] font-medium text-slate-900 dark:text-white line-clamp-1">
+                            {p.name}
+                          </div>
+                          <div className="text-[13px] text-slate-500 dark:text-slate-400">
+                            {p.brand} · {p.sku}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0 flex items-center gap-2">
+                          {p.discount && p.discount > 0 && (
+                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FFEBE6] text-[#E62E04] dark:bg-red-950/60 dark:text-red-300">
+                              -{p.discount}%
+                            </span>
+                          )}
+                          <span className="text-[14px] font-black text-[#191919] dark:text-[#F5C542]">
+                            {formatCLP(p.price)}
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const q = input.trim();
+                        setShowSuggestions(false);
+                        router.push(q ? `/busqueda?q=${encodeURIComponent(q)}` : "/busqueda");
+                      }}
+                      className="w-full py-2.5 text-center text-[14px] font-bold text-[#E62E04] dark:text-[#F5C542] bg-slate-50 dark:bg-[#0C1A2E] hover:bg-slate-100 dark:hover:bg-[#162D4D] border-t border-slate-100 dark:border-blue-900/50 transition-colors cursor-pointer"
+                    >
+                      Ver todos los resultados para &quot;{input.trim()}&quot;
+                    </button>
+                  </div>
+                )}
+
                 {!hasConversation ? (
-                  <div className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#091527]/70 px-3 py-2.5">
+                  <div className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#091527]/70 px-3.5 py-3">
                     <MissionStartCards
                       embedded
                       disabled={typing}

@@ -119,7 +119,7 @@ export function MarketplaceFooter() {
             </h4>
             <ul className="space-y-2 text-[15px]">
               {[
-                { label: "SuperOfertas del Día", href: "/ofertas" },
+                { label: "Súper Ofertas del Día", href: "/ofertas" },
                 { label: "Iluminación LED & Neón", href: "/categoria/iluminacion-led-neon" },
                 { label: "Herramientas & Maquinarias", href: "/categoria/herramientas-maquinarias" },
                 { label: "Instrumentos de Medición", href: "/categoria/instrumentos-medicion" },

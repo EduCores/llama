@@ -133,11 +133,41 @@
     0 0 20px 0px rgba(245, 197, 66, 0.5);
 }
 
+@keyframes flip-top-down {
+  0% { transform: rotateX(0deg); filter: brightness(1); }
+  100% { transform: rotateX(-90deg); filter: brightness(0.55); }
+}
+
+@keyframes flip-bottom-in {
+  0% { transform: rotateX(90deg); filter: brightness(0.6); }
+  100% { transform: rotateX(0deg); filter: brightness(1); }
+}
+
+.flip-card-perspective {
+  perspective: 180px;
+  transform-style: preserve-3d;
+}
+
+.flip-flap-top {
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  animation: flip-top-down 220ms ease-in forwards;
+}
+
+.flip-flap-bottom {
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+  transform: rotateX(90deg);
+  animation: flip-bottom-in 240ms ease-out 200ms forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-floaty,
   .shimmer::after,
   .animate-wiggle,
-  .prompter-animated-border {
+  .prompter-animated-border,
+  .flip-flap-top,
+  .flip-flap-bottom {
     animation: none !important;
   }
   .llama-logo-badge {
@@ -170,12 +200,6 @@
 
 /* Tablets y celulares (≤1024px), desktop intacto */
 @media (max-width: 1024px) {
-  .p-3 {
-    padding: 0.35rem !important;
-  }
-  .p-2 {
-    padding: 0.15rem !important;
-  }
   .w-\[47\%\] {
     width: 50% !important;
   }
@@ -185,13 +209,13 @@
   margin-top: 1rem !important;
 }
 
-/* Móviles (por debajo del breakpoint `sm` de Tailwind): máximo espacio útil. */
+/* Móviles (por debajo del breakpoint `sm` de Tailwind): margen justo y respirable. */
 @media (max-width: 639.98px) {
   .gap-3 {
     gap: 0.45rem !important;
   }
 
-  /* Layout general: contenedores principales con padding lateral 0.2rem */
+  /* Layout general: contenedores principales con padding lateral 0.75rem (12px) */
   .container,
   main > .px-3,
   main > .px-4,
@@ -201,18 +225,22 @@
   header > .px-4,
   footer > .px-3,
   footer > .px-4 {
-    padding-left: 0.2rem !important;
-    padding-right: 0.2rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
   }
 
   /* Contenedores interiores: tarjetas, secciones, formularios y cajas */
-  main :is(div, section, article, aside, form).p-3,
+  main :is(div, section, article, aside, form).p-3 {
+    padding: 0.75rem !important;
+  }
   main :is(div, section, article, aside, form).p-4,
-  main :is(div, section, article, aside, form).p-5,
+  main :is(div, section, article, aside, form).p-5 {
+    padding: 1rem !important;
+  }
   main :is(div, section, article, aside, form).p-6,
   main :is(div, section, article, aside, form).p-7,
   main :is(div, section, article, aside, form).p-8 {
-    padding: 0.2rem !important;
+    padding: 1.25rem !important;
   }
 }
 

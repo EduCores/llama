@@ -19,6 +19,7 @@ import {
   MapPin,
   ArrowLeft,
   ArrowRight,
+  ChevronRight,
   Building2,
   Flame,
   HelpCircle,
@@ -221,13 +222,13 @@ export function MissionStartCards({
   ];
 
   const gridClass = embedded
-    ? "grid grid-cols-2 lg:grid-cols-4 gap-2"
+    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
     : wide
       ? "grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1"
       : "grid grid-cols-2 gap-2 pt-1";
 
   const buttonClass = embedded
-    ? "text-left rounded-xl border border-slate-200/80 dark:border-blue-800/60 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-sm px-2.5 py-2 flex items-center gap-2.5 transition-all disabled:opacity-50"
+    ? "group text-left rounded-xl border border-slate-200/90 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#E62E04] dark:hover:border-[#F5C542] hover:bg-orange-50/40 dark:hover:bg-[#102442] hover:shadow-md px-3.5 py-3.5 min-h-[76px] flex items-center gap-3 transition-all disabled:opacity-50"
     : "text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-md p-3 flex flex-col gap-1.5 transition-all disabled:opacity-50";
 
   return (
@@ -245,14 +246,20 @@ export function MissionStartCards({
           onClick={() => onSelect(c.send)}
           className={buttonClass}
         >
-          <span className={`h-8 w-8 rounded-lg grid place-items-center shrink-0 ${c.badge}`}>
-            <c.Icon className="h-4 w-4" />
+          <span
+            className={
+              embedded
+                ? `h-11 w-11 rounded-xl grid place-items-center shrink-0 shadow-sm ${c.badge}`
+                : `h-8 w-8 rounded-lg grid place-items-center shrink-0 ${c.badge}`
+            }
+          >
+            <c.Icon className={embedded ? "h-5 w-5" : "h-4 w-4"} />
           </span>
-          <div className={embedded ? "min-w-0" : undefined}>
+          <div className={embedded ? "min-w-0 flex-1" : undefined}>
             <div
               className={
                 embedded
-                  ? "text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight truncate"
+                  ? "text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white leading-tight"
                   : "text-sm font-extrabold text-slate-900 dark:text-white leading-tight"
               }
             >
@@ -261,13 +268,16 @@ export function MissionStartCards({
             <div
               className={
                 embedded
-                  ? "text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5 truncate"
+                  ? "text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5"
                   : "text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5"
               }
             >
               {c.sub}
             </div>
           </div>
+          {embedded && (
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#E62E04] dark:group-hover:text-[#F5C542] group-hover:translate-x-0.5 transition-all" />
+          )}
         </motion.button>
       ))}
     </div>
