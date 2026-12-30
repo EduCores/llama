@@ -225,39 +225,77 @@ export function MarketplaceHome() {
                           pageIdx === dealPage ? "opacity-100" : "opacity-40"
                         )}
                       >
-                        {page.map((p) => (
-                          <Link
-                            key={p.id}
-                            href={`/producto/${p.id}`}
-                            className="group bg-white dark:bg-[#0C1A2E] rounded-xl overflow-hidden border border-white/30 dark:border-blue-900/60 shadow-sm hover:-translate-y-0.5 transition-transform flex flex-col"
-                          >
-                            <div className="relative aspect-square bg-slate-50 dark:bg-[#10213A] overflow-hidden">
-                              <Image
-                                src={p.images[0]}
-                                alt={p.name}
-                                width={300}
-                                height={300}
-                                priority={pageIdx === 0}
-                                className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              />
-                              {p.discount && (
-                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E62E04] text-white text-[10px] font-black">
-                                  -{p.discount}%
-                                </span>
-                              )}
-                            </div>
-                            <div className="px-2.5 py-2 text-center">
-                              <div className="text-[13px] md:text-[15px] font-black text-[#E62E04] dark:text-[#F5C542] leading-tight">
-                                {formatCLP(p.price)}
+                        {page.map((p) => {
+                          const soldPct = Math.min(
+                            100,
+                            Math.round((p.soldCount / Math.max(1, p.soldCount + p.stock)) * 100)
+                          );
+                          const minTierPrice = p.tierPrices?.length
+                            ? p.tierPrices[p.tierPrices.length - 1].price
+                            : null;
+                          return (
+                            <Link
+                              key={p.id}
+                              href={`/producto/${p.id}`}
+                              className="group bg-white dark:bg-[#0C1A2E] rounded-xl overflow-hidden border border-white/30 dark:border-blue-900/60 shadow-sm hover:-translate-y-0.5 transition-transform flex flex-col"
+                            >
+                              <div className="relative aspect-square bg-slate-50 dark:bg-[#10213A] overflow-hidden">
+                                <Image
+                                  src={p.images[0]}
+                                  alt={p.name}
+                                  width={300}
+                                  height={300}
+                                  priority={pageIdx === 0}
+                                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                                {p.discount && (
+                                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E62E04] text-white text-[10px] font-black">
+                                    -{p.discount}%
+                                  </span>
+                                )}
+                                {p.secCertified && (
+                                  <span className="absolute bottom-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 shadow-sm">
+                                    <ShieldCheck className="h-2.5 w-2.5" /> SEC
+                                  </span>
+                                )}
                               </div>
-                              {p.originalPrice && (
-                                <div className="text-[10px] text-slate-400 line-through truncate">
-                                  {formatCLP(p.originalPrice)}
+                              <div className="px-2 sm:px-2.5 py-2 flex flex-col flex-1 gap-1.5 text-left">
+                                <div className="text-[11px] sm:text-[12px] md:text-[13px] font-bold leading-snug line-clamp-2 min-h-[30px] sm:min-h-[34px] text-slate-900 dark:text-white group-hover:text-[#E62E04] transition-colors">
+                                  {p.name}
                                 </div>
-                              )}
-                            </div>
-                          </Link>
-                        ))}
+                                <div className="flex items-baseline flex-wrap gap-1.5">
+                                  <span className="text-[13px] md:text-[15px] font-black text-[#E62E04] dark:text-[#F5C542] leading-tight">
+                                    {formatCLP(p.price)}
+                                  </span>
+                                  {p.originalPrice && (
+                                    <span className="text-[10px] text-slate-400 line-through truncate">
+                                      {formatCLP(p.originalPrice)}
+                                    </span>
+                                  )}
+                                </div>
+                                {minTierPrice !== null ? (
+                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded w-fit truncate max-w-full">
+                                    Mayorista {formatCLP(minTierPrice)}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-slate-500 truncate">{p.brand}</span>
+                                )}
+                                <div className="mt-auto pt-0.5 space-y-1">
+                                  <div className="h-1.5 bg-[#FFEBE6] rounded-full rounded-full-keep overflow-hidden">
+                                    <div
+                                      className="h-full bg-gradient-to-r from-[#E62E04] to-[#FF6A3D] rounded-full rounded-full-keep"
+                                      style={{ width: `${soldPct}%` }}
+                                    />
+                                  </div>
+                                  <div className="flex justify-between gap-1 text-[10px] font-semibold text-slate-500">
+                                    <span className="hidden sm:inline">{soldPct}% vendido</span>
+                                    <span>Quedan {p.stock}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </Link>
+                          );
+                        })}
                       </div>
                     ))}
                   </div>
@@ -344,36 +382,79 @@ export function MarketplaceHome() {
                             pageIdx === flashPage ? "opacity-100" : "opacity-40"
                           )}
                         >
-                          {page.map((p) => (
-                            <Link
-                              key={p.id}
-                              href={`/producto/${p.id}`}
-                              className="group rounded-xl border border-slate-100 dark:border-blue-900/50 bg-slate-50 dark:bg-[#10213A] overflow-hidden hover:border-[#E62E04]/50 transition-colors"
-                            >
-                              <div className="relative aspect-square overflow-hidden">
-                                <Image
-                                  src={p.images[0]}
-                                  alt={p.name}
-                                  width={260}
-                                  height={260}
-                                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                                {p.discount && (
-                                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E62E04] text-white text-[10px] font-black">
-                                    -{p.discount}%
-                                  </span>
-                                )}
-                              </div>
-                              <div className="px-2.5 py-2 space-y-0.5">
-                                <div className="text-[14px] font-black text-[#E62E04] dark:text-[#F5C542] leading-tight">
-                                  {formatCLP(p.price)}
+                          {page.map((p) => {
+                            const soldPct = Math.min(
+                              100,
+                              Math.round((p.soldCount / Math.max(1, p.soldCount + p.stock)) * 100)
+                            );
+                            const minTierPrice = p.tierPrices?.length
+                              ? p.tierPrices[p.tierPrices.length - 1].price
+                              : null;
+                            return (
+                              <Link
+                                key={p.id}
+                                href={`/producto/${p.id}`}
+                                className="group rounded-xl border border-slate-100 dark:border-blue-900/50 bg-slate-50 dark:bg-[#10213A] overflow-hidden hover:border-[#E62E04]/50 transition-colors flex flex-col"
+                              >
+                                <div className="relative aspect-square overflow-hidden">
+                                  <Image
+                                    src={p.images[0]}
+                                    alt={p.name}
+                                    width={260}
+                                    height={260}
+                                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  {p.discount && (
+                                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#E62E04] text-white text-[10px] font-black">
+                                      -{p.discount}%
+                                    </span>
+                                  )}
+                                  {p.secCertified && (
+                                    <span className="absolute bottom-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 shadow-sm">
+                                      <ShieldCheck className="h-2.5 w-2.5" /> SEC
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                  {p.soldCount}+ vendidos
+                                <div className="px-2.5 py-2 flex flex-col flex-1 gap-1.5">
+                                  <div className="text-[12px] md:text-[13px] font-bold leading-snug line-clamp-2 min-h-[34px] text-slate-900 dark:text-white group-hover:text-[#E62E04] transition-colors">
+                                    {p.name}
+                                  </div>
+                                  <div className="flex items-baseline flex-wrap gap-1.5">
+                                    <span className="text-[14px] font-black text-[#E62E04] dark:text-[#F5C542] leading-tight">
+                                      {formatCLP(p.price)}
+                                    </span>
+                                    {p.originalPrice && (
+                                      <span className="text-[10px] text-slate-400 line-through truncate">
+                                        {formatCLP(p.originalPrice)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-col gap-0.5">
+                                    {minTierPrice !== null && (
+                                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded w-fit truncate max-w-full">
+                                        Mayorista {formatCLP(minTierPrice)}
+                                      </span>
+                                    )}
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                      {p.soldCount}+ vendidos
+                                    </div>
+                                  </div>
+                                  <div className="mt-auto pt-0.5 space-y-1">
+                                    <div className="h-1.5 bg-[#FFEBE6] rounded-full rounded-full-keep overflow-hidden">
+                                      <div
+                                        className="h-full bg-gradient-to-r from-[#E62E04] to-[#FF6A3D] rounded-full rounded-full-keep"
+                                        style={{ width: `${soldPct}%` }}
+                                      />
+                                    </div>
+                                    <div className="flex justify-between gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                      <span>{soldPct}% vendido</span>
+                                      <span>Quedan {p.stock}</span>
+                                    </div>
+                                  </div>
                                 </div>
-                              </div>
-                            </Link>
-                          ))}
+                              </Link>
+                            );
+                          })}
                         </div>
                       ))}
                     </div>
@@ -508,7 +589,7 @@ export function MarketplaceHome() {
                   <div className="px-3.5 py-2.5 flex flex-col flex-1 gap-1.5">
                     <Link
                       href={`/producto/${p.id}`}
-                      className="text-[14px] font-medium line-clamp-2 min-h-[38px] text-slate-800 dark:text-slate-100 hover:text-[#E62E04] dark:hover:text-[#F5C542]"
+                      className="text-[15px] font-bold leading-snug line-clamp-2 min-h-[42px] text-slate-900 dark:text-slate-100 hover:text-[#E62E04] dark:hover:text-[#F5C542] transition-colors"
                     >
                       {p.name}
                     </Link>

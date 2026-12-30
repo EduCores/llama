@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  Pointer,
+  Sparkles,
   Mic,
   MicOff,
   RotateCcw,
@@ -553,7 +553,7 @@ export function AgentPrompterSection() {
                       aria-label="Buscar con el agente"
                       className="flex-1 sm:flex-none h-11 sm:h-10 px-5 rounded-full rounded-full-keep bg-[#191919] hover:bg-[#E62E04] dark:bg-[#E62E04] dark:hover:bg-[#FF4747] text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                     >
-                      <Pointer className="h-4 w-4" />
+                      <Sparkles className="h-4 w-4 text-[#F5C542] animate-sparkle-trilogy shrink-0" aria-hidden="true" />
                       <span className="text-[14px] font-bold">Buscar</span>
                     </button>
                   </div>
