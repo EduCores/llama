@@ -90,9 +90,9 @@ export function MarketplaceHeader() {
         if (step >= 1) {
           carry -= step;
           el.scrollLeft += step;
-          const half = el.scrollWidth / 2;
-          if (el.scrollLeft >= half) {
-            el.scrollLeft -= half;
+          const segment = el.scrollWidth / 3;
+          if (el.scrollLeft >= segment) {
+            el.scrollLeft -= segment;
           }
         }
       }
@@ -295,9 +295,9 @@ export function MarketplaceHeader() {
             </div>
           </div>
 
-          {/* Row 2: Primary Links (+ inline categories on desktop) */}
-          <div className="flex items-center gap-2.5">
-            <nav className="flex items-center justify-between lg:justify-start gap-1.5 lg:gap-2.5 overflow-x-auto scrollbar-hide pb-0.5 min-w-0 flex-1">
+          {/* Row 2: Fixed Primary Links + Slow Auto-Scrolling/Touch Categories Band */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-2.5">
+            <nav className="flex items-center justify-between lg:justify-start gap-1.5 lg:gap-2 shrink-0">
               <Link
                 href="/ofertas"
                 className="h-8 lg:h-9 px-2 lg:px-3 rounded-full rounded-full-keep inline-flex items-center gap-1 text-[12px] sm:text-[13px] lg:text-[14px] font-black text-[#E62E04] dark:text-[#FF7A59] hover:bg-[#FFEBE6] dark:hover:bg-red-950/40 transition-colors whitespace-nowrap shrink-0"
@@ -316,47 +316,36 @@ export function MarketplaceHeader() {
               >
                 Mayorista B2B
               </Link>
-
-              <span className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-blue-900/60 shrink-0" aria-hidden />
-
-              {superCategories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/categoria/${cat.slug}`}
-                  className="hidden lg:inline-flex h-9 px-2.5 rounded-full rounded-full-keep items-center text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#E62E04] dark:hover:text-[#F5C542] hover:bg-slate-50 dark:hover:bg-[#10213A] transition-colors whitespace-nowrap shrink-0"
-                >
-                  {cat.name.split("&")[0].trim()}
-                </Link>
-              ))}
             </nav>
-          </div>
 
-          {/* Row 3: Slow Auto-Scrolling + Touch Categories Band (mobile & tablet) */}
-          <div className="lg:hidden border-t border-slate-100 dark:border-blue-900/60 pt-2">
-            <div
-              ref={catMarqueeRef}
-              aria-label="Categorías destacadas"
-              onTouchStart={pauseMarquee}
-              onTouchEnd={resumeMarqueeSoon}
-              onPointerDown={pauseMarquee}
-              onPointerUp={resumeMarqueeSoon}
-              onMouseEnter={pauseMarquee}
-              onMouseLeave={resumeMarqueeSoon}
-              className="flex items-center gap-2 overflow-x-auto scrollbar-hide touch-pan-x select-none"
-            >
-              {[...superCategories, ...superCategories].map((cat, idx) => {
-                const Icon = SUPER_ICON_MAP[cat.icon];
-                return (
-                  <Link
-                    key={`${cat.id}-${idx}`}
-                    href={`/categoria/${cat.slug}`}
-                    className="h-8 px-3 rounded-full rounded-full-keep bg-slate-50 dark:bg-[#10213A] border border-slate-200/80 dark:border-blue-800/70 inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-700 dark:text-slate-200 hover:border-[#E62E04] hover:text-[#E62E04] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    {Icon && <Icon className="h-3.5 w-3.5 text-[#E62E04] dark:text-[#F5C542] shrink-0" />}
-                    <span>{cat.name.split("&")[0].trim()}</span>
-                  </Link>
-                );
-              })}
+            <span className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-blue-900/60 shrink-0" aria-hidden />
+
+            <div className="flex-1 min-w-0 border-t border-slate-100 dark:border-blue-900/60 pt-2 lg:border-t-0 lg:pt-0">
+              <div
+                ref={catMarqueeRef}
+                aria-label="Categorías destacadas"
+                onTouchStart={pauseMarquee}
+                onTouchEnd={resumeMarqueeSoon}
+                onPointerDown={pauseMarquee}
+                onPointerUp={resumeMarqueeSoon}
+                onMouseEnter={pauseMarquee}
+                onMouseLeave={resumeMarqueeSoon}
+                className="flex items-center gap-2 overflow-x-auto scrollbar-hide touch-pan-x select-none"
+              >
+                {[...superCategories, ...superCategories, ...superCategories].map((cat, idx) => {
+                  const Icon = SUPER_ICON_MAP[cat.icon];
+                  return (
+                    <Link
+                      key={`${cat.id}-${idx}`}
+                      href={`/categoria/${cat.slug}`}
+                      className="h-8 lg:h-9 px-3 rounded-full rounded-full-keep bg-slate-50 dark:bg-[#10213A] border border-slate-200/80 dark:border-blue-800/70 inline-flex items-center gap-1.5 text-[12px] lg:text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:border-[#E62E04] hover:text-[#E62E04] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      {Icon && <Icon className="h-3.5 w-3.5 text-[#E62E04] dark:text-[#F5C542] shrink-0" />}
+                      <span>{cat.name.split("&")[0].trim()}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
