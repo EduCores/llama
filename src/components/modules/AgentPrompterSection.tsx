@@ -2,14 +2,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  Send,
+  Pointer,
   Mic,
   MicOff,
-  Volume2,
-  VolumeX,
   RotateCcw,
   ClipboardList,
-  Sparkles,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -40,15 +37,8 @@ import {
 } from "./AgentHarnessWidgets";
 import type { ChatMessage, ConfirmedOrder } from "@/lib/llama-agent-types";
 
-const EXAMPLE_PROMPTS = [
-  "Paneles LED 60x60",
-  "Taladro percutor 20V",
-  "20 disyuntores con sello SEC",
-  "Baterías 18650 + cargador",
-];
-
 const DEFAULT_GREETING =
-  "¡Hola! Soy tu guía de compras. Elige cómo quieres empezar y avanzamos paso a paso:";
+  "Hola, soy tu asistente de compras, dime cómo quieres comprar";
 
 export function AgentPrompterSection() {
   const router = useRouter();
@@ -64,14 +54,11 @@ export function AgentPrompterSection() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(false);
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [showLeadDrawer, setShowLeadDrawer] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [previewOrder, setPreviewOrder] = useState<ConfirmedOrder | null>(null);
 
   const recognitionRef = useRef<any>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -90,80 +77,9 @@ export function AgentPrompterSection() {
     }, ms);
   };
 
-  const stopSpeak = () => {
-    try {
-      audioRef.current?.pause();
-      if (audioRef.current) audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    } catch {}
-    try {
-      window.speechSynthesis?.cancel();
-    } catch {}
-    setSpeakingId(null);
-  };
-
-  const speakWeb = (text: string) => {
-    try {
-      const synth = window.speechSynthesis;
-      if (!synth) return;
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[*#_]/g, "").slice(0, 900));
-      u.lang = "es-CL";
-      const voices = synth.getVoices();
-      u.voice =
-        voices.find((v) => v.lang?.toLowerCase().startsWith("es-cl")) ??
-        voices.find((v) => v.lang?.toLowerCase().startsWith("es")) ??
-        null;
-      synth.speak(u);
-    } catch {}
-  };
-
-  const speak = async (text: string, id?: string) => {
-    try {
-      stopSpeak();
-      const clean = text.replace(/[*#_]/g, "").slice(0, 900);
-      const r = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: clean }),
-      });
-      if (!r.ok || !r.headers.get("content-type")?.includes("audio")) {
-        speakWeb(text);
-        return;
-      }
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      if (id !== undefined) setSpeakingId(id);
-      audio.onended = () => {
-        setSpeakingId(null);
-        audioRef.current = null;
-      };
-      audio.onpause = () => setSpeakingId(null);
-      await audio.play();
-    } catch {
-      speakWeb(text);
-    }
-  };
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (localStorage.getItem("llama-voiceOn") === "1") setVoiceOn(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("llama-voiceOn", voiceOn ? "1" : "0");
-    }
-    if (!voiceOn) stopSpeak();
-  }, [voiceOn]);
-
   useEffect(() => {
     return () => {
       clearPendingNav();
-      stopSpeak();
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -172,7 +88,12 @@ export function AgentPrompterSection() {
 
   const sendPrompt = async (
     override?: string,
-    opts?: { triggerProduct?: string; displayText?: string; silentUser?: boolean }
+    opts?: {
+      triggerProduct?: string;
+      displayText?: string;
+      silentUser?: boolean;
+      directAction?: boolean;
+    }
   ) => {
     const raw = (override ?? input).trim();
     if (!raw && !opts?.triggerProduct) return;
@@ -186,7 +107,7 @@ export function AgentPrompterSection() {
       text: m.text,
     }));
 
-    if (!opts?.silentUser) {
+    if (!opts?.silentUser && !opts?.directAction) {
       setMessages((prev) => [
         ...prev,
         {
@@ -238,14 +159,11 @@ export function AgentPrompterSection() {
         options: reply.options,
         directive: reply.directive,
         confirmedOrder: reply.confirmedOrder,
+        directAction: Boolean(opts?.directAction),
         createdAt: Date.now(),
       };
 
       setMessages((prev) => [...prev, agentMsg]);
-
-      if (voiceOn && reply.text) {
-        void speak(reply.text, agentMsg.id);
-      }
 
       const finalNav = safeNavPath(reply.navigateTo);
       if (finalNav) scheduleNav(finalNav, 350);
@@ -318,7 +236,6 @@ export function AgentPrompterSection() {
 
   const handleRestart = () => {
     clearPendingNav();
-    stopSpeak();
     setTyping(false);
     setShowLeadDrawer(false);
     setShowHistory(false);
@@ -327,8 +244,6 @@ export function AgentPrompterSection() {
 
   // Messages excluding initial greeting
   const greetingMsg = messages[0]?.id === "greeting" ? messages[0] : null;
-  const greetingText = greetingMsg?.text ?? DEFAULT_GREETING;
-  const greetingId = greetingMsg?.id ?? "greeting";
   const conversationMsgs = greetingMsg ? messages.slice(1) : messages;
   const hasConversation = conversationMsgs.length > 0;
 
@@ -347,6 +262,7 @@ export function AgentPrompterSection() {
     }
   }
   const olderMsgs = conversationMsgs.slice(0, latestStartIdx);
+  const visibleOlderMsgs = olderMsgs.filter((m) => !m.directAction);
   const latestMsgs = conversationMsgs.slice(latestStartIdx);
   const lastMsg = messages[messages.length - 1];
 
@@ -366,7 +282,7 @@ export function AgentPrompterSection() {
     return (
       <>
         {m.confirmedOrder && (
-          <div className="max-w-2xl">
+          <div className="w-full">
             <OrderConfirmCard
               order={m.confirmedOrder}
               onPreview={(order) => setPreviewOrder(order)}
@@ -376,61 +292,71 @@ export function AgentPrompterSection() {
         )}
         {m.directive === "MISION_INICIO" && (
           <MissionStartCards
-            wide
+            embedded
             disabled={typing}
-            onSelect={(val) => void sendPrompt(val)}
+            onSelect={(val) => void sendPrompt(val, { directAction: true })}
           />
         )}
         {m.directive === "ELEGIR_CATEGORIA" && (
-          <CategoryPickerGrid
-            wide
-            disabled={typing}
-            onSelect={(catId, label) => void sendPrompt(catId, { displayText: label })}
-          />
+          <div className="w-full">
+            <CategoryPickerGrid
+              wide
+              disabled={typing}
+              onSelect={(catId, label) =>
+                void sendPrompt(catId, { displayText: label, directAction: true })
+              }
+            />
+          </div>
         )}
         {m.directive === "ELEGIR_OPCION" && (
-          <ProductOptionCards
-            wide
-            options={harnessState.quotedOptions}
-            disabled={typing}
-            onChoose={(num, label) => void sendPrompt(`Opción ${num}`, { displayText: label })}
-            onShuffle={() => void sendPrompt("__SHUFFLE__")}
-            onDoubt={() => void sendPrompt("Tengo una duda")}
-          />
+          <div className="w-full">
+            <ProductOptionCards
+              wide
+              options={harnessState.quotedOptions}
+              disabled={typing}
+              onChoose={(num, label) =>
+                void sendPrompt(`Opción ${num}`, { displayText: label, directAction: true })
+              }
+              onShuffle={() => void sendPrompt("__SHUFFLE__", { directAction: true })}
+              onDoubt={() => void sendPrompt("Tengo una duda", { directAction: true })}
+            />
+          </div>
         )}
         {m.directive === "CANTIDAD_ENTREGA" && (
-          <div className="max-w-2xl">
+          <div className="w-full">
             <QuantityDeliveryForm
               option={selectedQuotedOption}
               disabled={typing}
-              onSubmit={(payload) => void sendPrompt(payload)}
+              onSubmit={(payload) => void sendPrompt(payload, { directAction: true })}
             />
           </div>
         )}
         {m.directive === "VOLUMEN_B2B" && (
-          <div className="max-w-3xl">
+          <div className="w-full">
             <WholesaleVolumeForm
               suggestedOptions={harnessState.quotedOptions}
               disabled={typing}
-              onSubmit={(payload) => void sendPrompt(payload)}
+              onSubmit={(payload) => void sendPrompt(payload, { directAction: true })}
             />
           </div>
         )}
         {m.directive === "ELEGIR_HORARIO" && (
-          <div className="max-w-2xl">
+          <div className="w-full">
             <SchedulePickerCard
+              wide
               slots={harnessState.availableSlots}
               disabled={typing}
               onSelect={(fecha, bloque, displayLabel) =>
                 void sendPrompt(`horario: ${fecha} | ${bloque}`, {
                   displayText: displayLabel,
+                  directAction: true,
                 })
               }
             />
           </div>
         )}
         {(m.directive === "FORMULARIO" || m.directive === "FORMULARIO_B2B") && (
-          <div className="max-w-2xl">
+          <div className="w-full">
             <CustomerDataForm
               isB2B={m.directive === "FORMULARIO_B2B"}
               lead={harnessState.lead}
@@ -449,7 +375,7 @@ export function AgentPrompterSection() {
                 router.push("/checkout");
               }}
               disabled={typing}
-              onSubmit={(payload) => void sendPrompt(payload)}
+              onSubmit={(payload) => void sendPrompt(payload, { directAction: true })}
             />
           </div>
         )}
@@ -457,7 +383,7 @@ export function AgentPrompterSection() {
           <QuickOptionChips
             options={m.options}
             disabled={typing}
-            onSelect={(opt) => void sendPrompt(opt)}
+            onSelect={(opt) => void sendPrompt(opt, { directAction: true })}
           />
         )}
       </>
@@ -472,300 +398,223 @@ export function AgentPrompterSection() {
       <div className="rounded-2xl border border-slate-200 dark:border-blue-900/70 bg-gradient-to-b from-white via-[#F7FAFE] to-[#EBF2FA]/70 dark:from-[#0E1F38] dark:via-[#0B172A] dark:to-[#091426] shadow-sm overflow-hidden">
         {/* Top Prompter Header & Composer */}
         <div className="p-4 md:p-6 space-y-4">
-          {/* Top Bar */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/agente-avatar.png"
-                alt="Agente Llama Import"
-                className="h-9 w-auto shrink-0 object-contain select-none pointer-events-none"
-                style={{
-                  filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25))",
-                }}
-              />
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-sm md:text-base font-black text-slate-900 dark:text-white truncate">
-                  Agente IA Llama Import
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full rounded-full-keep bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
-                  <span className="h-2 w-2 bg-emerald-500 rounded-full rounded-full-keep animate-pulse" />
-                  En línea
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {hasConversation && (
-                <button
-                  type="button"
-                  onClick={() => setShowLeadDrawer((v) => !v)}
-                  title="Ver datos capturados y cotizaciones"
-                  aria-label="Ver datos capturados"
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors ${
-                    showLeadDrawer
-                      ? "border-[#F5C542] bg-[#F5C542] text-[#0B172A]"
-                      : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
-                  }`}
-                >
-                  <ClipboardList className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Resumen</span>
-                </button>
-              )}
+          {/* Minimal Conversation Toolbar */}
+          {hasConversation && (
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
-                onClick={() => setVoiceOn((v) => !v)}
-                title={voiceOn ? "Silenciar voz" : "Activar voz del agente"}
-                aria-label="Voz"
-                className={`h-8 w-8 rounded-lg border grid place-items-center transition-colors ${
-                  voiceOn
+                onClick={() => setShowLeadDrawer((v) => !v)}
+                title="Ver datos capturados y cotizaciones"
+                aria-label="Ver datos capturados"
+                className={`h-8 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors ${
+                  showLeadDrawer
                     ? "border-[#F5C542] bg-[#F5C542] text-[#0B172A]"
                     : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
                 }`}
               >
-                {voiceOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              </button>
-              {hasConversation && (
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  title="Nueva búsqueda"
-                  aria-label="Nueva búsqueda"
-                  className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542] inline-flex items-center gap-1 transition-colors"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Nueva búsqueda</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Greeting Bubble (exact agent chat style) */}
-          <div className="bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100 rounded-2xl px-4 py-3 flex items-center gap-3 max-w-3xl mx-auto">
-            <span className="flex-1 text-base leading-relaxed break-words">
-              {greetingText}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                speakingId === greetingId ? stopSpeak() : void speak(greetingText, greetingId)
-              }
-              title={speakingId === greetingId ? "Detener voz" : "Escuchar"}
-              aria-label="Escuchar"
-              className={`ml-1 shrink-0 rounded-full rounded-full-keep p-1.5 transition-colors ${
-                speakingId === greetingId
-                  ? "bg-red-500 text-white animate-pulse"
-                  : "bg-white/80 dark:bg-[#0B192E] hover:bg-white text-slate-600 dark:text-slate-200"
-              }`}
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Gemini-Style E-Commerce Prompt Bar */}
-          <div className="max-w-3xl mx-auto space-y-2.5">
-            <div className="bg-white dark:bg-[#0B192E] border-2 border-slate-200 dark:border-blue-800/80 focus-within:border-[#1E4E8C] dark:focus-within:border-[#F5C542] shadow-md rounded-2xl p-2 pl-4 flex items-center gap-2 transition-colors">
-              <Sparkles className="h-5 w-5 text-[#1E4E8C] dark:text-[#F5C542] shrink-0" />
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && void sendPrompt()}
-                placeholder={
-                  listening
-                    ? "Escuchando... habla ahora"
-                    : "Pide lo que necesitas: ej. 10 paneles LED 60x60, taladro 20V, cotización B2B..."
-                }
-                className="flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={toggleVoice}
-                title={listening ? "Detener grabación" : "Grabar mensaje por voz"}
-                aria-label={listening ? "Detener grabación de voz" : "Grabar mensaje por voz"}
-                className={`h-10 w-10 shrink-0 rounded-full rounded-full-keep flex items-center justify-center transition-colors ${
-                  listening
-                    ? "bg-red-500 text-white animate-pulse"
-                    : "bg-[#EBF2FA] dark:bg-[#162D4D] text-[#163A6B] dark:text-slate-200 hover:bg-[#DCE7F5] dark:hover:bg-[#1E3A63]"
-                }`}
-              >
-                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                <ClipboardList className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Resumen</span>
               </button>
               <button
                 type="button"
-                disabled={typing}
-                onClick={() => void sendPrompt()}
-                aria-label="Buscar con el agente"
-                className="bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] font-extrabold rounded-xl px-4 h-10 shrink-0 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                onClick={handleRestart}
+                title="Nueva búsqueda"
+                aria-label="Nueva búsqueda"
+                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#1E4E8C] dark:hover:border-[#F5C542] inline-flex items-center gap-1 transition-colors"
               >
-                <Send className="h-4 w-4" />
-                <span className="hidden sm:inline text-sm">Buscar</span>
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Nueva búsqueda</span>
               </button>
-            </div>
-
-            {!hasConversation && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {EXAMPLE_PROMPTS.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    disabled={typing}
-                    onClick={() => void sendPrompt(chip)}
-                    className="px-3 py-1 rounded-full rounded-full-keep border border-slate-200 dark:border-blue-800/70 bg-white/90 dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1E4E8C] dark:hover:text-[#F5C542] transition-colors disabled:opacity-50"
-                  >
-                    {chip}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* 4 Mission Start Cards */}
-          {!hasConversation && (
-            <div className="max-w-4xl mx-auto">
-              <MissionStartCards
-                wide
-                disabled={typing}
-                onSelect={(val) => void sendPrompt(val)}
-              />
             </div>
           )}
-        </div>
 
-        {/* Bottom Wide Results Workspace */}
-        {hasConversation && (
-          <div
-            ref={resultsRef}
-            className="border-t border-slate-200 dark:border-blue-900/70 bg-white/80 dark:bg-[#0B172A]/80"
-          >
-            <AgentStepper
-              paso={harnessState.paso}
-              disabled={typing}
-              onBack={() => void sendPrompt("__BACK__", { silentUser: true })}
-            />
-            {showLeadDrawer && (
-              <AgentLeadDrawer
-                state={harnessState}
-                onPreviewOrder={(order) => setPreviewOrder(order)}
-              />
-            )}
+          {/* Greeting Bubble (shown before conversation starts) */}
+          {!hasConversation && (
+            <div className="bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100 rounded-2xl px-4 py-3 w-full">
+              <span className="text-base leading-relaxed break-words">
+                {DEFAULT_GREETING}
+              </span>
+            </div>
+          )}
 
-            <div className="p-4 md:p-6 space-y-4">
-              {/* Collapsible Previous History */}
-              {olderMsgs.length > 0 && (
-                <div className="space-y-3">
+          {/* Gemini-Style E-Commerce Prompt Bar + Expanding Workspace */}
+          <div className="w-full">
+            <div className="prompter-animated-border">
+              <div className="bg-white dark:bg-[#0B192E] rounded-[13.5px] overflow-hidden">
+                <div className="p-2.5 pl-3 flex items-center gap-2.5">
+                  <div className="relative h-11 w-11 sm:h-12 sm:w-12 shrink-0 flex items-center justify-center">
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-full rounded-full-keep bg-[radial-gradient(circle,rgba(245,197,66,0.35)_0%,rgba(230,46,4,0.12)_55%,transparent_75%)] blur-sm"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/agente1.png"
+                      alt="Llama Import"
+                      className="relative z-10 h-11 sm:h-12 w-auto object-contain select-none pointer-events-none animate-floaty drop-shadow-[0_4px_8px_rgba(11,23,42,0.25)]"
+                    />
+                  </div>
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && void sendPrompt()}
+                    placeholder={
+                      listening
+                        ? "Escuchando... habla ahora"
+                        : "Pide lo que necesitas: ej. 10 paneles LED 60x60, taladro 20V, cotización B2B..."
+                    }
+                    className="flex-1 min-w-0 bg-transparent text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => setShowHistory((v) => !v)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E4E8C] dark:text-[#F5C542] hover:underline"
+                    onClick={toggleVoice}
+                    title={listening ? "Detener grabación" : "Grabar mensaje por voz"}
+                    aria-label={listening ? "Detener grabación de voz" : "Grabar mensaje por voz"}
+                    className={`h-10 w-10 shrink-0 rounded-full rounded-full-keep flex items-center justify-center transition-colors ${
+                      listening
+                        ? "bg-red-500 text-white animate-pulse"
+                        : "bg-[#EBF2FA] dark:bg-[#162D4D] text-[#163A6B] dark:text-slate-200 hover:bg-[#DCE7F5] dark:hover:bg-[#1E3A63]"
+                    }`}
                   >
-                    {showHistory ? (
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    )}
-                    {showHistory ? "Ocultar" : "Ver"} historial anterior ({olderMsgs.length}{" "}
-                    {olderMsgs.length === 1 ? "mensaje" : "mensajes"})
+                    {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                   </button>
-                  {showHistory && (
-                    <div className="space-y-2.5 rounded-xl border border-slate-200 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#0B192E]/60 p-3.5">
-                      {olderMsgs.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                        >
-                          <div
-                            className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                              m.role === "user"
-                                ? "bg-[#1E4E8C] text-white dark:bg-[#F5C542] dark:text-[#0B172A]"
-                                : "bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100"
-                            }`}
-                          >
-                            {m.role === "user" ? (
-                              <span className="whitespace-pre-wrap">{m.text}</span>
-                            ) : (
-                              <AgentMarkdown text={m.text} />
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    disabled={typing}
+                    onClick={() => void sendPrompt()}
+                    aria-label="Buscar con el agente"
+                    className="bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A] font-extrabold rounded-xl px-4 h-10 shrink-0 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  >
+                    <Pointer className="h-4 w-4" />
+                    <span className="hidden sm:inline text-sm">Buscar</span>
+                  </button>
                 </div>
-              )}
 
-              {/* Latest Exchange */}
-              {latestMsgs.map((m) => {
-                const isLatestAgent = m.role === "agent" && m.id === lastMsg?.id;
-                if (m.role === "user") {
-                  return (
-                    <div key={m.id} className="flex justify-end">
-                      <div className="max-w-[88%] rounded-2xl px-4 py-2.5 text-sm md:text-base font-medium leading-relaxed bg-[#1E4E8C] text-white dark:bg-[#F5C542] dark:text-[#0B172A]">
-                        <span className="whitespace-pre-wrap">{m.text}</span>
-                      </div>
-                    </div>
-                  );
-                }
+                {!hasConversation ? (
+                  <div className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/70 dark:bg-[#091527]/70 px-3 py-2.5">
+                    <MissionStartCards
+                      embedded
+                      disabled={typing}
+                      onSelect={(val) => void sendPrompt(val, { directAction: true })}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    ref={resultsRef}
+                    className="border-t border-slate-100 dark:border-blue-900/60 bg-slate-50/50 dark:bg-[#091527]/50"
+                  >
+                    <AgentStepper
+                      paso={harnessState.paso}
+                      disabled={typing}
+                      onBack={() =>
+                        void sendPrompt("__BACK__", { silentUser: true, directAction: true })
+                      }
+                    />
+                    {showLeadDrawer && (
+                      <AgentLeadDrawer
+                        state={harnessState}
+                        onPreviewOrder={(order) => setPreviewOrder(order)}
+                      />
+                    )}
 
-                return (
-                  <div key={m.id} className="space-y-3">
-                    <div className="flex justify-start">
-                      <div className="max-w-[92%] md:max-w-[80%] rounded-2xl px-4 py-3 text-base leading-relaxed flex items-end gap-2 bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100">
-                        <span className="flex-1 break-words">
-                          <AgentMarkdown text={m.text} />
-                        </span>
-                        {m.text && (
+                    <div className="p-4 md:p-5 space-y-4">
+                      {/* Collapsible Previous History */}
+                      {visibleOlderMsgs.length > 0 && (
+                        <div className="space-y-3">
                           <button
                             type="button"
-                            onClick={() =>
-                              speakingId === m.id ? stopSpeak() : void speak(m.text, m.id)
-                            }
-                            title={speakingId === m.id ? "Detener voz" : "Escuchar"}
-                            className={`ml-1 shrink-0 rounded-full rounded-full-keep p-1.5 ${
-                              speakingId === m.id
-                                ? "bg-red-500 text-white animate-pulse"
-                                : "bg-white/80 dark:bg-[#0B192E] hover:bg-white text-slate-600 dark:text-slate-200"
-                            }`}
+                            onClick={() => setShowHistory((v) => !v)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E4E8C] dark:text-[#F5C542] hover:underline"
                           >
-                            <Volume2 className="h-3.5 w-3.5" />
+                            {showHistory ? (
+                              <ChevronUp className="h-3.5 w-3.5" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            )}
+                            {showHistory ? "Ocultar" : "Ver"} historial anterior (
+                            {visibleOlderMsgs.length}{" "}
+                            {visibleOlderMsgs.length === 1 ? "mensaje" : "mensajes"})
                           </button>
-                        )}
-                      </div>
-                    </div>
+                          {showHistory && (
+                            <div className="space-y-2.5 rounded-xl border border-slate-200 dark:border-blue-900/60 bg-white/80 dark:bg-[#0B192E]/60 p-3.5">
+                              {visibleOlderMsgs.map((m) => (
+                                <div
+                                  key={m.id}
+                                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                                >
+                                  <div
+                                    className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                                      m.role === "user"
+                                        ? "bg-[#1E4E8C] text-white dark:bg-[#F5C542] dark:text-[#0B172A]"
+                                        : "bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100"
+                                    }`}
+                                  >
+                                    {m.role === "user" ? (
+                                      <span className="whitespace-pre-wrap">{m.text}</span>
+                                    ) : (
+                                      <AgentMarkdown text={m.text} />
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
-                    {isLatestAgent && !typing && renderInteractiveControls(m)}
-                  </div>
-                );
-              })}
+                      {/* Latest Exchange */}
+                      {latestMsgs.map((m) => {
+                        const isLatestAgent = m.role === "agent" && m.id === lastMsg?.id;
+                        if (m.role === "user") {
+                          return (
+                            <div key={m.id} className="flex justify-end">
+                              <div className="max-w-[88%] rounded-2xl px-4 py-2.5 text-sm md:text-base font-medium leading-relaxed bg-[#1E4E8C] text-white dark:bg-[#F5C542] dark:text-[#0B172A]">
+                                <span className="whitespace-pre-wrap">{m.text}</span>
+                              </div>
+                            </div>
+                          );
+                        }
 
-              {/* Typing Indicator + 3-Card Skeleton */}
-              {typing && (
-                <div className="space-y-3">
-                  <div className="flex justify-start">
-                    <div className="bg-[#EBF2FA] dark:bg-[#162D4D] rounded-2xl px-4 py-3 text-base flex gap-1.5 items-center">
-                      <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce" />
-                      <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce [animation-delay:0.15s]" />
-                      <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce [animation-delay:0.3s]" />
+                        if (m.directAction && Boolean(m.directive)) {
+                          return (
+                            <div key={m.id} className="space-y-3">
+                              {isLatestAgent && !typing && renderInteractiveControls(m)}
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div key={m.id} className="space-y-3">
+                            <div className="flex justify-start">
+                              <div className="max-w-[92%] md:max-w-[85%] rounded-2xl px-4 py-3 text-base leading-relaxed bg-[#EBF2FA] dark:bg-[#162D4D] text-slate-900 dark:text-slate-100">
+                                <span className="break-words">
+                                  <AgentMarkdown text={m.text} />
+                                </span>
+                              </div>
+                            </div>
+
+                            {isLatestAgent && !typing && renderInteractiveControls(m)}
+                          </div>
+                        );
+                      })}
+
+                      {/* Clean Typing Indicator */}
+                      {typing && (
+                        <div className="flex justify-start">
+                          <div className="bg-[#EBF2FA] dark:bg-[#162D4D] rounded-2xl px-4 py-3 text-base flex gap-1.5 items-center">
+                            <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce" />
+                            <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce [animation-delay:0.15s]" />
+                            <span className="h-2 w-2 bg-[#1E4E8C] dark:bg-[#F5C542] rounded-full rounded-full-keep animate-bounce [animation-delay:0.3s]" />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                    {[0, 1, 2].map((idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-2xl border border-slate-200 dark:border-blue-900/60 bg-white dark:bg-[#0B192E] p-3.5 space-y-3 animate-pulse"
-                      >
-                        <div className="h-36 rounded-xl bg-slate-200/80 dark:bg-[#162D4D]" />
-                        <div className="h-3 w-1/3 rounded bg-slate-200/80 dark:bg-[#162D4D]" />
-                        <div className="h-4 w-5/6 rounded bg-slate-200/80 dark:bg-[#162D4D]" />
-                        <div className="h-6 w-1/2 rounded bg-slate-200/80 dark:bg-[#162D4D]" />
-                        <div className="h-9 w-full rounded-xl bg-slate-200/80 dark:bg-[#162D4D]" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
 
       <QuotePreviewModal order={previewOrder} onClose={() => setPreviewOrder(null)} />

@@ -414,6 +414,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
       query: state.lastQuery,
       excludeIds: state.seenProductIds,
       qty: 1,
+      allowFallback: true,
     });
     const nextSeen = mergeSeen(
       state.seenProductIds,
@@ -622,6 +623,54 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
   const faq = answerFaqIfMatched(msg, state);
   if (faq) return faq;
 
+  // 4b. Conversational greetings / identity / help / acknowledgements (no catalog search)
+  const cleanConv = n.replace(/[¡!¿?.,;:()]+/g, " ").replace(/\s+/g, " ").trim();
+  if (
+    /^(hola+|holi+|buenas|buenos dias|buenas tardes|buenas noches|hey+|hi+|hello+|alo+|saludos|que tal|como estas)(?:\s+(?:amigo|llama|equipo|a todos|como estas|que tal|buenos dias|buenas tardes|buenas noches))?$/.test(
+      cleanConv
+    )
+  ) {
+    return {
+      text: "¡Hola! Qué gusto saludarte. Soy el asistente de **Llama Import** y te ayudo a buscar productos, cotizar al detalle o mayorista B2B y coordinar tu despacho. ¿Qué estás buscando hoy o cómo prefieres empezar?",
+      paso: state.paso,
+      options: [],
+      directive: state.paso ? null : "MISION_INICIO",
+      state,
+      engine: "deterministic",
+    };
+  }
+
+  if (
+    /(quien eres|que eres|que haces|como funciona|en que me puedes ayudar|necesito ayuda|que venden|que productos tienen)/.test(
+      cleanConv
+    ) ||
+    /^ayuda$/.test(cleanConv)
+  ) {
+    return {
+      text: "Soy el asistente de **Llama Import**. Trabajamos **iluminación LED y neón**, **herramientas eléctricas**, **instrumentos de medición**, **pilas y baterías**, **seguridad eléctrica SEC** y **electrónica**. Escríbeme lo que necesitas o elige una opción para empezar:",
+      paso: state.paso,
+      options: [],
+      directive: "MISION_INICIO",
+      state,
+      engine: "deterministic",
+    };
+  }
+
+  if (
+    /^(gracias|muchas gracias|ok|okay|vale|dale|perfecto|genial|super|bacan|excelente|listo)$/.test(
+      cleanConv
+    )
+  ) {
+    return {
+      text: "¡Con gusto! Cuéntame qué producto necesitas, si quieres cotizar por volumen o revisar un envío, y avanzamos.",
+      paso: state.paso,
+      options: [],
+      directive: state.paso ? null : "MISION_INICIO",
+      state,
+      engine: "deterministic",
+    };
+  }
+
   // 5. Slot selection -> Etapa 5 (FORMULARIO / FORMULARIO_B2B)
   if (
     state.paso &&
@@ -723,7 +772,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
 
   // 10. Offers shortcut -> Etapa 2 (ELEGIR_OPCION)
   if (/(ver ofertas|ofertas led|ofertas|flash|descuentos)/.test(n)) {
-    const res = toolBuscarCatalogo({ query: "ofertas" });
+    const res = toolBuscarCatalogo({ query: "ofertas", allowFallback: true });
     state = {
       ...state,
       paso: { flow: "compra", step: 2 },
@@ -804,7 +853,7 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
   }
 
   return {
-    text: `Elige una opción para avanzar paso a paso o dime qué buscas (ej. taladro, panel LED). WhatsApp directo: +${WHATSAPP_NUMBER.replace(/^56/, "56 ")}.`,
+    text: `No encontré un producto exacto para **"${msg}"** en el catálogo. Cuéntame un poco más qué necesitas (ej. paneles LED, taladro 20V, disyuntores SEC, baterías 18650) o elige una opción para guiarte paso a paso:`,
     paso: state.paso,
     options: [],
     directive: "MISION_INICIO",

@@ -144,6 +144,7 @@ export interface ChatMessage {
   options?: string[];
   directive?: AgentDirective;
   confirmedOrder?: ConfirmedOrder;
+  directAction?: boolean;
   createdAt: number;
 }
 

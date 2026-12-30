@@ -121,6 +121,7 @@ export function toolBuscarCatalogo(params: {
   exactProductName?: string;
   qty?: number;
   excludeIds?: string[];
+  allowFallback?: boolean;
 }): { options: QuotedOption[]; totalFound: number; categoryName?: string } {
   const qty = Math.max(1, params.qty ?? 1);
   const excludeSet = new Set(params.excludeIds ?? []);
@@ -166,8 +167,13 @@ export function toolBuscarCatalogo(params: {
   }
 
   if (pool.length === 0) {
-    // Fallback to featured best sellers
-    pool = products.filter((p) => p.isBestSeller || p.isFeatured || p.isFlashSale);
+    const isBrowseAll = !params.query?.trim() && !params.categoryId;
+    const isOffersQuery = params.query?.trim().toLowerCase() === "ofertas";
+    if (params.allowFallback === true || isBrowseAll || isOffersQuery) {
+      pool = products.filter((p) => p.isBestSeller || p.isFeatured || p.isFlashSale);
+    } else {
+      return { options: [], totalFound: 0, categoryName };
+    }
   }
 
   if (typeof params.maxPrice === "number" && params.maxPrice > 0) {

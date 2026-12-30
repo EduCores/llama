@@ -182,10 +182,12 @@ export function MissionStartCards({
   onSelect,
   disabled,
   wide = false,
+  embedded = false,
 }: {
   onSelect: (value: string) => void;
   disabled?: boolean;
   wide?: boolean;
+  embedded?: boolean;
 }) {
   const cards = [
     {
@@ -218,8 +220,18 @@ export function MissionStartCards({
     },
   ];
 
+  const gridClass = embedded
+    ? "grid grid-cols-2 lg:grid-cols-4 gap-2"
+    : wide
+      ? "grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1"
+      : "grid grid-cols-2 gap-2 pt-1";
+
+  const buttonClass = embedded
+    ? "text-left rounded-xl border border-slate-200/80 dark:border-blue-800/60 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-sm px-2.5 py-2 flex items-center gap-2.5 transition-all disabled:opacity-50"
+    : "text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-md p-3 flex flex-col gap-1.5 transition-all disabled:opacity-50";
+
   return (
-    <div className={wide ? "grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1" : "grid grid-cols-2 gap-2 pt-1"}>
+    <div className={gridClass}>
       {cards.map((c, idx) => (
         <motion.button
           key={c.label}
@@ -231,16 +243,28 @@ export function MissionStartCards({
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => onSelect(c.send)}
-          className="text-left rounded-xl border border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] hover:shadow-md p-3 flex flex-col gap-1.5 transition-all disabled:opacity-50"
+          className={buttonClass}
         >
-          <span className={`h-8 w-8 rounded-lg grid place-items-center ${c.badge}`}>
+          <span className={`h-8 w-8 rounded-lg grid place-items-center shrink-0 ${c.badge}`}>
             <c.Icon className="h-4 w-4" />
           </span>
-          <div>
-            <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+          <div className={embedded ? "min-w-0" : undefined}>
+            <div
+              className={
+                embedded
+                  ? "text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight truncate"
+                  : "text-sm font-extrabold text-slate-900 dark:text-white leading-tight"
+              }
+            >
               {c.label}
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+            <div
+              className={
+                embedded
+                  ? "text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5 truncate"
+                  : "text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5"
+              }
+            >
               {c.sub}
             </div>
           </div>
@@ -334,10 +358,26 @@ export function ProductOptionCards({
             return (
               <motion.div
                 key={op.productId}
+                role="button"
+                tabIndex={disabled ? -1 : 0}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, delay: idx * 0.05 }}
-                className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-all hover:shadow-md ${
+                whileHover={disabled ? undefined : { y: -3 }}
+                onClick={() => {
+                  if (!disabled) {
+                    onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`);
+                  }
+                }}
+                className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-all hover:shadow-md cursor-pointer ${
+                  disabled ? "opacity-60 pointer-events-none" : ""
+                } ${
                   isRec
                     ? "border-[#F5C542] bg-[#FFFBEB] dark:bg-[#13294B] shadow-sm"
                     : "border-slate-200 dark:border-blue-800/70 bg-white dark:bg-[#0B192E] hover:border-[#1E4E8C] dark:hover:border-[#F5C542]"
@@ -393,7 +433,10 @@ export function ProductOptionCards({
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={() => onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChoose(op.optionNumber, `Opción ${op.optionNumber}: ${op.name}`);
+                    }}
                     className={`flex-1 h-9 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1 transition-colors disabled:opacity-50 ${
                       isRec
                         ? "bg-[#F5C542] hover:bg-[#E5AF1E] text-[#0B172A]"
@@ -405,7 +448,10 @@ export function ProductOptionCards({
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={handleQuickAdd}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleQuickAdd();
+                    }}
                     title="Agregar al carrito"
                     aria-label={`Agregar ${op.name} al carrito`}
                     className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 dark:border-blue-800 bg-white dark:bg-[#10213A] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] text-[#163A6B] dark:text-[#F5C542] grid place-items-center transition-colors disabled:opacity-50"
@@ -414,6 +460,7 @@ export function ProductOptionCards({
                   </button>
                   <Link
                     href={`/producto/${op.productId}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="h-9 px-2.5 shrink-0 rounded-xl border border-slate-200 dark:border-blue-800 bg-white dark:bg-[#10213A] hover:border-[#1E4E8C] dark:hover:border-[#F5C542] text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center justify-center transition-colors"
                   >
                     Ver ficha
@@ -535,10 +582,12 @@ export function SchedulePickerCard({
   slots,
   onSelect,
   disabled,
+  wide = false,
 }: {
   slots: DeliverySlotDay[];
   onSelect: (fecha: string, bloque: string, displayLabel: string) => void;
   disabled?: boolean;
+  wide?: boolean;
 }) {
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
 
@@ -559,14 +608,14 @@ export function SchedulePickerCard({
       </div>
 
       {/* Day tabs */}
-      <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
+      <div className={wide ? "flex flex-wrap gap-2 pb-0.5" : "flex gap-1.5 overflow-x-auto scrollbar-hide pb-0.5"}>
         {slots.map((day, idx) => (
           <button
             key={day.fecha}
             type="button"
             disabled={disabled}
             onClick={() => setSelectedDayIdx(idx)}
-            className={`px-2.5 py-1.5 rounded-lg border text-sm font-bold shrink-0 transition-colors ${
+            className={`${wide ? "px-3.5 py-2" : "px-2.5 py-1.5"} rounded-lg border text-sm font-bold shrink-0 transition-colors ${
               idx === selectedDayIdx
                 ? "bg-[#1E4E8C] text-white border-[#1E4E8C] dark:bg-[#F5C542] dark:text-[#0B172A] dark:border-[#D9A314]"
                 : "bg-white dark:bg-[#10213A] border-slate-200 dark:border-blue-900 text-slate-700 dark:text-slate-300 hover:border-[#1E4E8C]"
@@ -578,7 +627,7 @@ export function SchedulePickerCard({
       </div>
 
       {/* Time blocks grid */}
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className={wide ? "grid grid-cols-2 sm:grid-cols-4 gap-2" : "grid grid-cols-2 gap-1.5"}>
         {activeDay.bloques.map((bloque) => (
           <motion.button
             key={`${activeDay.fecha}-${bloque}`}
