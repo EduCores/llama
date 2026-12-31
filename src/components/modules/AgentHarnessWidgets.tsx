@@ -54,6 +54,7 @@ import {
 } from "@/lib/llama-agent-protocol";
 import { ShippingRegionComunaSelect } from "./ShippingRegionComunaSelect";
 import { PAYMENT_LOGOS } from "./PaymentTrustBadges";
+import { useAgent } from "@/store/agent";
 import { DEFAULT_CHECKOUT_REGION, useCheckoutDraft } from "@/store/checkout-draft";
 import { buildOrderFromConfirmed, executePaymentGateway } from "@/lib/checkout-client";
 import { useCart } from "@/store/cart";
@@ -1104,7 +1105,7 @@ export function CustomerDataForm({
     {
       id: "mercadopago",
       label: "MercadoPago",
-      desc: "Cuotas",
+      desc: "Mercado Libre · Cuotas",
       logo: PAYMENT_LOGOS.mercadopago.src,
       logoAlt: PAYMENT_LOGOS.mercadopago.alt,
       logoW: PAYMENT_LOGOS.mercadopago.w,
@@ -1425,14 +1426,28 @@ export function OrderConfirmCard({
   order,
   onPreview,
   onRestart,
+  paymentPending = false,
+  redirecting = false,
+  paymentError = null,
 }: {
   order: ConfirmedOrder;
   onPreview: (order: ConfirmedOrder) => void;
   onRestart?: () => void;
+  paymentPending?: boolean;
+  redirecting?: boolean;
+  paymentError?: string | null;
 }) {
   const router = useRouter();
   const clearCart = useCart((s) => s.clearCart);
   const [paying, setPaying] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(order.paymentMethod);
+
+  useEffect(() => {
+    setSelectedMethod(order.paymentMethod);
+  }, [order.folio, order.paymentMethod]);
+
+  const effectiveError = localError || paymentError;
 
   const waUrl = buildWhatsAppSummaryUrl(order);
   const printQuote = () => {
@@ -1446,29 +1461,46 @@ export function OrderConfirmCard({
   };
 
   const handleCompletePayment = async () => {
-    if (paying) return;
+    if (paying || redirecting) return;
+    setLocalError(null);
     setPaying(true);
     try {
+      const builtOrder = buildOrderFromConfirmed({
+        ...order,
+        paymentMethod: selectedMethod,
+      });
+      useCheckoutDraft.getState().patchDraft({ paymentMethod: selectedMethod });
+      if (selectedMethod === "transferencia") {
+        useAgent.getState().syncExternalOrderConfirmation(builtOrder);
+      }
       await executePaymentGateway({
-        order: buildOrderFromConfirmed(order),
+        order: builtOrder,
         clearCart,
         onNavigate: (path) => router.push(path),
-        persistToApi: false,
+        persistToApi: true,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error procesando el pago";
+      setLocalError(msg);
       toast("No se pudo iniciar el pago", { variant: "error", description: msg, duration: 6000 });
       setPaying(false);
     }
   };
 
-  const primaryCtaLabel = paying
+  const isBusy = paying || redirecting;
+  const primaryCtaLabel = isBusy
     ? "Redirigiendo..."
-    : order.paymentMethod === "webpay"
+    : selectedMethod === "webpay"
       ? `Pagar ${fmtCLP(order.grandTotal)} con WebPay`
-      : order.paymentMethod === "mercadopago"
-        ? `Pagar ${fmtCLP(order.grandTotal)} con MercadoPago`
-        : "Confirmar y ver comprobante";
+      : selectedMethod === "mercadopago"
+        ? `Pagar ${fmtCLP(order.grandTotal)} con Mercado Pago`
+        : "Confirmar Transferencia B2B y ver comprobante";
+
+  const methodTabs: Array<{ id: PaymentMethod; label: string }> = [
+    { id: "webpay", label: "WebPay" },
+    { id: "mercadopago", label: "Mercado Pago" },
+    { id: "transferencia", label: "Transferencia B2B" },
+  ];
 
   return (
     <motion.div
@@ -1476,16 +1508,63 @@ export function OrderConfirmCard({
       className="mt-2 rounded-xl border-2 border-[#1E4E8C] dark:border-[#F5C542] bg-white dark:bg-[#0B192E] p-3 space-y-2.5 text-sm shadow-lg"
     >
       <div className="flex items-center gap-2 bg-[#EBF2FA] dark:bg-[#13294B] -m-3 mb-2 p-2.5 rounded-t-[10px] border-b border-slate-200 dark:border-blue-900/50">
-        <span className="h-7 w-7 rounded-full rounded-full-keep bg-[#F5C542] text-[#0B172A] grid place-items-center shrink-0">
-          <Sparkles className="h-4 w-4" />
+        <span
+          className={`h-7 w-7 rounded-full rounded-full-keep grid place-items-center shrink-0 ${
+            paymentPending
+              ? "bg-amber-400 text-[#0B172A]"
+              : "bg-[#F5C542] text-[#0B172A]"
+          }`}
+        >
+          {paymentPending ? <Clock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
         </span>
         <div className="min-w-0">
           <div className="font-black text-[#163A6B] dark:text-[#F5C542] truncate">
-            ¡Listo! Folio {order.folio}
+            {paymentPending
+              ? `Pago pendiente · Folio ${order.folio}`
+              : `¡Listo! Folio ${order.folio}`}
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-300">
             Total {fmtCLP(order.grandTotal)} c/IVA · {DELIVERY_MODE_LABELS[order.deliveryMode]}
           </div>
+        </div>
+      </div>
+
+      {redirecting && (
+        <div className="rounded-lg border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/35 px-3 py-2 text-xs font-semibold text-[#163A6B] dark:text-blue-200 flex items-center gap-2">
+          <span className="h-3.5 w-3.5 rounded-full border-2 border-[#1E4E8C] border-t-transparent dark:border-[#F5C542] dark:border-t-transparent animate-spin shrink-0" />
+          <span>Redirigiendo a la pasarela de pago...</span>
+        </div>
+      )}
+
+      {effectiveError && (
+        <div className="rounded-lg border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 px-3 py-2 text-xs font-semibold text-red-800 dark:text-red-200">
+          {effectiveError}
+        </div>
+      )}
+
+      <div className="rounded-lg border border-slate-200 dark:border-blue-900/60 bg-slate-50 dark:bg-[#091527] p-2 space-y-1.5">
+        <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          Medio de pago:
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {methodTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              disabled={isBusy}
+              onClick={() => {
+                setLocalError(null);
+                setSelectedMethod(tab.id);
+              }}
+              className={`h-8 px-1.5 rounded-md text-[11px] font-bold border transition-colors truncate disabled:opacity-50 ${
+                selectedMethod === tab.id
+                  ? "bg-[#1E4E8C] text-white border-[#1E4E8C] dark:bg-[#F5C542] dark:text-[#0B172A] dark:border-[#D9A314]"
+                  : "bg-white dark:bg-[#10213A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-blue-800/70 hover:border-[#1E4E8C]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -1508,14 +1587,14 @@ export function OrderConfirmCard({
 
       <button
         type="button"
-        disabled={paying}
+        disabled={isBusy}
         onClick={() => void handleCompletePayment()}
         className="w-full h-10 rounded-lg bg-[#F7BC1C] hover:bg-[#E0A812] dark:bg-[#F7BC1C] dark:hover:bg-[#E0A812] text-[#0B172A] dark:text-[#0B172A] border border-[#F7BC1C] dark:border-[#F7BC1C] font-black flex items-center justify-center gap-1.5 disabled:opacity-60 transition-colors"
       >
         <ShoppingCart className="h-4 w-4" /> {primaryCtaLabel}
       </button>
 
-      {order.paymentMethod !== "transferencia" && (
+      {selectedMethod !== "transferencia" && (
         <Link
           href="/checkout"
           className="block w-full text-center text-xs font-semibold text-[#1E4E8C] dark:text-[#F5C542] hover:underline py-0.5"

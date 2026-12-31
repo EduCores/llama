@@ -71,6 +71,14 @@ export const useAgent = create<AgentState>((set) => ({
     set((s) => {
       const folio = order.orderId.replace(/^#/, "");
       if (s.harnessState.confirmedOrders.some((o) => o.folio === folio)) {
+        if ((s.harnessState.paso?.step ?? 0) <= 5) {
+          return {
+            harnessState: {
+              ...s.harnessState,
+              paso: { flow: s.harnessState.paso?.flow ?? "compra", step: 6 },
+            },
+          };
+        }
         return s;
       }
       const flow = s.harnessState.paso?.flow ?? "compra";

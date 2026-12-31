@@ -88,7 +88,16 @@ export async function executePaymentGateway(params: {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || "Error iniciando Webpay");
 
-    window.location.href = `${json.url}?token_ws=${json.token}`;
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = json.url;
+    const tokenInput = document.createElement("input");
+    tokenInput.type = "hidden";
+    tokenInput.name = "token_ws";
+    tokenInput.value = json.token;
+    form.appendChild(tokenInput);
+    document.body.appendChild(form);
+    form.submit();
     return;
   }
 

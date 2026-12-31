@@ -17,7 +17,11 @@ import { useCart } from "@/store/cart";
 import { toast } from "@/store/toast";
 import { products } from "@/lib/mock-data";
 import { safeNavPath } from "@/lib/agent-chat";
-import { buildOrderFromConfirmed, saveOrderToSession } from "@/lib/checkout-client";
+import {
+  buildOrderFromConfirmed,
+  executePaymentGateway,
+  saveOrderToSession,
+} from "@/lib/checkout-client";
 import { useCheckoutDraft } from "@/store/checkout-draft";
 import { FloatingAgentWindow } from "./FloatingAgentWindow";
 import {
@@ -117,6 +121,8 @@ export function FloatingButtons() {
   const [agentCollapsed, setAgentCollapsed] = useState(false);
   const [showLeadDrawer, setShowLeadDrawer] = useState(false);
   const [previewOrder, setPreviewOrder] = useState<ConfirmedOrder | null>(null);
+  const [redirectingFolio, setRedirectingFolio] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [agentInput, setAgentInput] = useState("");
   const [agentTyping, setAgentTyping] = useState(false);
   const [agentPulse, setAgentPulse] = useState(0);
@@ -436,6 +442,28 @@ export function FloatingButtons() {
 
       setAgentMessages((prev) => [...prev, agentMsg]);
 
+      if (reply.confirmedOrder) {
+        const confirmed = reply.confirmedOrder;
+        const builtOrder = buildOrderFromConfirmed(confirmed);
+        setPaymentError(null);
+        setRedirectingFolio(confirmed.folio);
+        void executePaymentGateway({
+          order: builtOrder,
+          clearCart: useCart.getState().clearCart,
+          onNavigate: (path) => router.push(path),
+          persistToApi: false,
+        }).catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : "Error iniciando el pago";
+          setPaymentError(msg);
+          setRedirectingFolio(null);
+          toast("No se pudo iniciar el pago", {
+            variant: "error",
+            description: msg,
+            duration: 6000,
+          });
+        });
+      }
+
       if (voiceOn && reply.text) {
         void speak(reply.text, agentMsg.id);
       }
@@ -658,11 +686,20 @@ export function FloatingButtons() {
                   {m.confirmedOrder && (
                     <OrderConfirmCard
                       order={m.confirmedOrder}
+                      paymentPending={Boolean(
+                        (m.confirmedOrder.paymentMethod === "webpay" ||
+                          m.confirmedOrder.paymentMethod === "mercadopago") &&
+                          (harnessState.paso?.step ?? 0) <= 5
+                      )}
+                      redirecting={redirectingFolio === m.confirmedOrder.folio}
+                      paymentError={paymentError}
                       onPreview={(order) => setPreviewOrder(order)}
                       onRestart={() => {
                         clearPendingNav();
                         stopSpeak();
                         setShowLeadDrawer(false);
+                        setRedirectingFolio(null);
+                        setPaymentError(null);
                         clearMessages();
                       }}
                     />

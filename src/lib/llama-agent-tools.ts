@@ -1,5 +1,6 @@
 import { chileRegions, getChileShipping, products, superCategories } from "@/lib/mock-data";
 import { searchProductsGeneric } from "@/lib/search";
+import { normalizeExternalRef } from "@/lib/utils";
 import { db } from "@/data";
 import type { Order, PaymentMethod, Product, SuperCategoryId } from "@/types";
 import {
@@ -510,7 +511,7 @@ export async function toolConfirmarPedidoCotizacion(params: {
   try {
     await db.orders.save(orderRecord, {
       gateway: paymentMethod,
-      gatewayRef: folio,
+      gatewayRef: normalizeExternalRef(folio),
     });
   } catch (err) {
     console.warn("[llama-agent] No se pudo persistir orden:", err);
@@ -528,9 +529,12 @@ export async function toolConfirmarPedidoCotizacion(params: {
     qty: item.quantity,
   }));
 
+  const requiresOnlinePayment =
+    paymentMethod === "webpay" || paymentMethod === "mercadopago";
+
   const nextState: HarnessState = {
     ...params.state,
-    paso: { flow: params.flow, step: 6 },
+    paso: { flow: params.flow, step: requiresOnlinePayment ? 5 : 6 },
     lead: {
       ...params.state.lead,
       nombre,

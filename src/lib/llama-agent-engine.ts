@@ -496,12 +496,21 @@ async function runDeterministicHarness(req: AgentTurnRequest): Promise<AgentTurn
     }
 
     const o: ConfirmedOrder = result.order;
-    const raw = [
-      `PASO: ${flow} 6`,
-      `¡Excelente ${o.nombre}! Tu ${flow === "mayorista" ? "cotización mayorista" : "solicitud de pedido"} quedó lista con folio **${o.folio}**.`,
-      `Entrega: ${DELIVERY_MODE_LABELS[o.deliveryMode]} · ${o.fecha} (${o.hora}) en ${o.direccion}, ${o.comuna}.`,
-      `Total: **${fmtCLP(o.grandTotal)}** (${fmtCLP(o.neto)} + IVA ${fmtCLP(o.iva)}).`,
-    ].join("\n\n");
+    const requiresOnlinePayment =
+      o.paymentMethod === "webpay" || o.paymentMethod === "mercadopago";
+    const gatewayLabel =
+      o.paymentMethod === "webpay" ? "WebPay (Transbank)" : "Mercado Pago";
+    const raw = requiresOnlinePayment
+      ? [
+          `PASO: ${flow} 5`,
+          `Folio **${o.folio}** generado. Redirigiendo a **${gatewayLabel}** para completar tu pago de **${fmtCLP(o.grandTotal)}** (${fmtCLP(o.neto)} + IVA ${fmtCLP(o.iva)})...`,
+        ].join("\n\n")
+      : [
+          `PASO: ${flow} 6`,
+          `¡Excelente ${o.nombre}! Tu ${flow === "mayorista" ? "cotización mayorista" : "solicitud de pedido"} quedó lista con folio **${o.folio}**.`,
+          `Entrega: ${DELIVERY_MODE_LABELS[o.deliveryMode]} · ${o.fecha} (${o.hora}) en ${o.direccion}, ${o.comuna}.`,
+          `Total: **${fmtCLP(o.grandTotal)}** (${fmtCLP(o.neto)} + IVA ${fmtCLP(o.iva)}).`,
+        ].join("\n\n");
     const parsed = parseAgentResponse(raw);
     return {
       text: parsed.cleanText,

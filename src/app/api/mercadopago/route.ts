@@ -89,11 +89,29 @@ export async function POST(req: NextRequest) {
       `${origin}/api/mercadopago/webhook`;
 
     const token = getMercadoPagoToken();
+    const sandbox = isMercadoPagoSandbox(token);
     const client = getMercadoPagoClient();
     const preference = new Preference(client);
 
     const parsedShipping = Number(shippingCost ?? 0);
     const hasShipping = Number.isFinite(parsedShipping) && parsedShipping > 0;
+
+    // En sandbox, enviar un payer.email real (no @testuser.com) provoca:
+    // "Una de las partes con la que intentas hacer el pago es de prueba."
+    const rawPayerEmail = payer?.email?.trim() || "";
+    const resolvedPayerEmail = sandbox
+      ? rawPayerEmail.toLowerCase().endsWith("@testuser.com")
+        ? rawPayerEmail
+        : process.env.MERCADOPAGO_TEST_PAYER_EMAIL?.trim() || undefined
+      : rawPayerEmail || undefined;
+
+    const resolvedPayer =
+      resolvedPayerEmail || payer?.name
+        ? {
+            ...(payer?.name ? { name: payer.name } : {}),
+            ...(resolvedPayerEmail ? { email: resolvedPayerEmail } : {}),
+          }
+        : undefined;
 
     const result = await preference.create({
       body: {
@@ -101,12 +119,7 @@ export async function POST(req: NextRequest) {
         ...(hasShipping
           ? { shipments: { cost: Math.round(parsedShipping), mode: "not_specified" } }
           : {}),
-        payer: payer?.email || payer?.name
-          ? {
-              ...(payer.name ? { name: payer.name } : {}),
-              ...(payer.email ? { email: payer.email } : {}),
-            }
-          : undefined,
+        payer: resolvedPayer,
         external_reference: externalReference || undefined,
         back_urls: resolvedBackUrls,
         ...(isPublicHttpsUrl(resolvedBackUrls.success) ? { auto_return: "approved" } : {}),
@@ -117,10 +130,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const sandbox = isMercadoPagoSandbox(token);
-    const redirectUrl = sandbox
-      ? result.sandbox_init_point || result.init_point
-      : result.init_point || result.sandbox_init_point;
+    // Mercado Pago deprecó sandbox_init_point para credenciales modernas (APP_USR-):
+    // el entorno (prueba vs producción) lo define el Access Token y siempre se usa init_point.
+    const redirectUrl = result.init_point || result.sandbox_init_point;
 
     return NextResponse.json({
       id: result.id,
