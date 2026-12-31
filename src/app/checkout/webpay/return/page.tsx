@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { useCart } from "@/store/cart";
+import { useAgent } from "@/store/agent";
+import type { Order } from "@/types";
 import { MetaPurchaseTracker } from "@/components/modules/MetaPurchaseTracker";
 
 function WebpayReturnContent() {
@@ -44,6 +46,12 @@ function WebpayReturnContent() {
         setDetail(json);
         if (isApproved) {
           clearCart();
+          try {
+            const rawOrder = sessionStorage.getItem("llama-last-order");
+            if (rawOrder) {
+              useAgent.getState().syncExternalOrderConfirmation(JSON.parse(rawOrder) as Order);
+            }
+          } catch {}
           setStatus("success");
         } else {
           setStatus("failure");

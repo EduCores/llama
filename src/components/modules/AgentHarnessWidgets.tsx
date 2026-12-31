@@ -40,6 +40,7 @@ import {
   Lock,
   CreditCard,
   Landmark,
+  Loader2,
   type LucideIcon,
 } from "lucide-react";
 import { chileRegions, getChileShipping, products, superCategories } from "@/lib/mock-data";
@@ -1400,13 +1401,28 @@ export function CustomerDataForm({
       <button
         type="submit"
         disabled={disabled}
-        className="w-full h-10 rounded-lg bg-[#F7BC1C] hover:bg-[#E0A812] dark:bg-[#F7BC1C] dark:hover:bg-[#E0A812] text-[#0B172A] dark:text-[#0B172A] border border-[#F7BC1C] dark:border-[#F7BC1C] font-black text-sm disabled:opacity-50 transition-colors"
+        className={`w-full h-10 rounded-lg bg-[#F7BC1C] hover:bg-[#E0A812] dark:bg-[#F7BC1C] dark:hover:bg-[#E0A812] text-[#0B172A] dark:text-[#0B172A] border border-[#F7BC1C] dark:border-[#F7BC1C] font-black text-sm disabled:opacity-80 transition-colors inline-flex items-center justify-center gap-2 ${
+          disabled ? "shimmer" : ""
+        }`}
       >
-        {grandTotal > 0
-          ? `Confirmar y Pagar ${fmtCLP(grandTotal)} · Pedido Seguro`
-          : isB2B
-            ? "Emitir cotización B2B"
-            : "Confirmar pedido seguro"}
+        {disabled ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+            <span>
+              {paymentMethod === "webpay"
+                ? "Redirigiendo a WebPay..."
+                : paymentMethod === "mercadopago"
+                  ? "Redirigiendo a Mercado Pago..."
+                  : "Confirmando pedido..."}
+            </span>
+          </>
+        ) : grandTotal > 0 ? (
+          `Confirmar y Pagar ${fmtCLP(grandTotal)} · Pedido Seguro`
+        ) : isB2B ? (
+          "Emitir cotización B2B"
+        ) : (
+          "Confirmar pedido seguro"
+        )}
       </button>
 
       {onOpenWebCheckout && (
@@ -1490,11 +1506,16 @@ export function OrderConfirmCard({
   const isBusy = paying || redirecting;
   const primaryCtaLabel = isBusy
     ? "Redirigiendo..."
-    : selectedMethod === "webpay"
-      ? `Pagar ${fmtCLP(order.grandTotal)} con WebPay`
-      : selectedMethod === "mercadopago"
-        ? `Pagar ${fmtCLP(order.grandTotal)} con Mercado Pago`
-        : "Confirmar Transferencia B2B y ver comprobante";
+    : selectedMethod === "transferencia"
+      ? "Confirmar B2B"
+      : `Pagar ${fmtCLP(order.grandTotal)}`;
+
+  const confirmedPaymentLabel =
+    order.paymentMethod === "webpay"
+      ? "Pagado · WebPay"
+      : order.paymentMethod === "mercadopago"
+        ? "Pagado · Mercado Pago"
+        : "Transferencia B2B";
 
   const methodTabs: Array<{ id: PaymentMethod; label: string }> = [
     { id: "webpay", label: "WebPay" },
@@ -1512,12 +1533,12 @@ export function OrderConfirmCard({
           className={`h-7 w-7 rounded-full rounded-full-keep grid place-items-center shrink-0 ${
             paymentPending
               ? "bg-amber-400 text-[#0B172A]"
-              : "bg-[#F5C542] text-[#0B172A]"
+              : "bg-emerald-600 text-white"
           }`}
         >
-          {paymentPending ? <Clock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+          {paymentPending ? <Clock className="h-4 w-4" /> : <Check className="h-4 w-4" />}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="font-black text-[#163A6B] dark:text-[#F5C542] truncate">
             {paymentPending
               ? `Pago pendiente · Folio ${order.folio}`
@@ -1527,100 +1548,126 @@ export function OrderConfirmCard({
             Total {fmtCLP(order.grandTotal)} c/IVA · {DELIVERY_MODE_LABELS[order.deliveryMode]}
           </div>
         </div>
+        {!paymentPending && (
+          <span className="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full rounded-full-keep bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+            {confirmedPaymentLabel}
+          </span>
+        )}
       </div>
 
-      {redirecting && (
-        <div className="rounded-lg border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/35 px-3 py-2 text-xs font-semibold text-[#163A6B] dark:text-blue-200 flex items-center gap-2">
-          <span className="h-3.5 w-3.5 rounded-full border-2 border-[#1E4E8C] border-t-transparent dark:border-[#F5C542] dark:border-t-transparent animate-spin shrink-0" />
-          <span>Redirigiendo a la pasarela de pago...</span>
-        </div>
-      )}
+      {paymentPending && (
+        <>
+          {redirecting && (
+            <div className="rounded-lg border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/35 px-3 py-2 text-xs font-semibold text-[#163A6B] dark:text-blue-200 flex items-center gap-2">
+              <Loader2
+                className="h-3.5 w-3.5 animate-spin text-[#1E4E8C] dark:text-[#F5C542] shrink-0"
+                aria-hidden="true"
+              />
+              <span>Redirigiendo a la pasarela de pago...</span>
+            </div>
+          )}
 
-      {effectiveError && (
-        <div className="rounded-lg border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 px-3 py-2 text-xs font-semibold text-red-800 dark:text-red-200">
-          {effectiveError}
-        </div>
-      )}
+          {effectiveError && (
+            <div className="rounded-lg border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/35 px-3 py-2 text-xs font-semibold text-red-800 dark:text-red-200">
+              {effectiveError}
+            </div>
+          )}
 
-      <div className="rounded-lg border border-slate-200 dark:border-blue-900/60 bg-slate-50 dark:bg-[#091527] p-2 space-y-1.5">
-        <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-          Medio de pago:
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {methodTabs.map((tab) => (
+          <div className="rounded-lg border border-slate-200 dark:border-blue-900/60 bg-slate-50 dark:bg-[#091527] p-2 space-y-1.5">
+            <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              Medio de pago:
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {methodTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => {
+                    setLocalError(null);
+                    setSelectedMethod(tab.id);
+                  }}
+                  className={`h-8 px-1.5 rounded-md text-[11px] font-bold border transition-colors truncate disabled:opacity-50 ${
+                    selectedMethod === tab.id
+                      ? "bg-[#1E4E8C] text-white border-[#1E4E8C] dark:bg-[#F5C542] dark:text-[#0B172A] dark:border-[#D9A314]"
+                      : "bg-white dark:bg-[#10213A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-blue-800/70 hover:border-[#1E4E8C]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
             <button
-              key={tab.id}
               type="button"
               disabled={isBusy}
-              onClick={() => {
-                setLocalError(null);
-                setSelectedMethod(tab.id);
-              }}
-              className={`h-8 px-1.5 rounded-md text-[11px] font-bold border transition-colors truncate disabled:opacity-50 ${
-                selectedMethod === tab.id
-                  ? "bg-[#1E4E8C] text-white border-[#1E4E8C] dark:bg-[#F5C542] dark:text-[#0B172A] dark:border-[#D9A314]"
-                  : "bg-white dark:bg-[#10213A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-blue-800/70 hover:border-[#1E4E8C]"
+              onClick={() => void handleCompletePayment()}
+              className={`h-9 rounded-lg bg-[#F7BC1C] hover:bg-[#E0A812] text-[#0B172A] border border-[#F7BC1C] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 disabled:opacity-80 transition-colors ${
+                isBusy ? "shimmer" : ""
               }`}
             >
-              {tab.label}
+              {isBusy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
+              ) : (
+                <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="truncate">{primaryCtaLabel}</span>
             </button>
-          ))}
-        </div>
-      </div>
+            <Link
+              href="/checkout"
+              className="h-9 rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#10213A] font-semibold text-xs sm:text-sm text-[#163A6B] dark:text-[#F5C542] flex items-center justify-center gap-1 hover:bg-[#EBF2FA] dark:hover:bg-[#162D4D] transition-colors"
+            >
+              Ir al checkout
+            </Link>
+          </div>
+        </>
+      )}
 
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => onPreview(order)}
-          className="h-9 rounded-lg border border-slate-300 dark:border-blue-800 bg-[#F4F7FB] dark:bg-[#10213A] font-semibold flex items-center justify-center gap-1 hover:bg-[#EBF2FA] dark:hover:bg-[#162D4D]"
+          className="h-9 rounded-lg border border-slate-300 dark:border-blue-800 bg-[#F4F7FB] dark:bg-[#10213A] font-semibold text-xs sm:text-sm flex items-center justify-center gap-1 hover:bg-[#EBF2FA] dark:hover:bg-[#162D4D]"
         >
           <FileText className="h-3.5 w-3.5" /> Ver cotización
         </button>
         <button
           type="button"
           onClick={printQuote}
-          className="h-9 rounded-lg bg-[#1E4E8C] hover:bg-[#163A6B] text-white font-semibold flex items-center justify-center gap-1"
+          className="h-9 rounded-lg bg-[#1E4E8C] hover:bg-[#163A6B] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1"
         >
           <Printer className="h-3.5 w-3.5" /> Guardar PDF
         </button>
       </div>
 
-      <button
-        type="button"
-        disabled={isBusy}
-        onClick={() => void handleCompletePayment()}
-        className="w-full h-10 rounded-lg bg-[#F7BC1C] hover:bg-[#E0A812] dark:bg-[#F7BC1C] dark:hover:bg-[#E0A812] text-[#0B172A] dark:text-[#0B172A] border border-[#F7BC1C] dark:border-[#F7BC1C] font-black flex items-center justify-center gap-1.5 disabled:opacity-60 transition-colors"
-      >
-        <ShoppingCart className="h-4 w-4" /> {primaryCtaLabel}
-      </button>
-
-      {selectedMethod !== "transferencia" && (
-        <Link
-          href="/checkout"
-          className="block w-full text-center text-xs font-semibold text-[#1E4E8C] dark:text-[#F5C542] hover:underline py-0.5"
+      <div className="grid grid-cols-2 gap-2">
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-9 rounded-lg bg-[#25D366] hover:bg-[#128C7E] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors"
         >
-          Ver resumen en página de checkout
-        </Link>
-      )}
-
-      <a
-        href={waUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-full h-10 rounded-lg bg-[#25D366] hover:bg-[#128C7E] text-white font-bold flex items-center justify-center gap-1.5 transition-colors"
-      >
-        <MessageCircle className="h-3.5 w-3.5" /> Recibir detalle en WhatsApp
-      </a>
-
-      {onRestart && (
-        <button
-          type="button"
-          onClick={onRestart}
-          className="w-full h-9 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-[#1E4E8C] dark:hover:text-[#F5C542] flex items-center justify-center gap-1"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Iniciar nueva compra
-        </button>
-      )}
+          <MessageCircle className="h-3.5 w-3.5 shrink-0" /> Enviar a WhatsApp
+        </a>
+        {onRestart ? (
+          <button
+            type="button"
+            onClick={onRestart}
+            className="h-9 rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#10213A] text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm hover:border-[#1E4E8C] dark:hover:border-[#F5C542] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" /> Nueva compra
+          </button>
+        ) : (
+          <Link
+            href={`/checkout/success?gateway=${order.paymentMethod}`}
+            className="h-9 rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#10213A] text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm hover:border-[#1E4E8C] dark:hover:border-[#F5C542] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            Ver comprobante
+          </Link>
+        )}
+      </div>
     </motion.div>
   );
 }
